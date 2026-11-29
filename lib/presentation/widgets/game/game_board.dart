@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/card.dart';
 import '../../../domain/entities/game.dart';
 import '../../providers/game_provider.dart';
+import '../../providers/settings_provider.dart';
 import 'memory_card.dart';
 
 /// The main game board displaying the card grid
@@ -22,9 +23,21 @@ class GameBoard extends ConsumerWidget {
       );
     }
 
+    // The card animation setting decides what the cards read as "less
+    // motion"; "system" keeps the device's value.
+    final motion = ref.watch(settingsProvider.select((s) => s.cardMotion));
+    final mediaQuery = MediaQuery.of(context);
+    final boardMediaQuery = switch (motion) {
+      CardMotion.system => mediaQuery,
+      CardMotion.flip => mediaQuery.copyWith(disableAnimations: false),
+      CardMotion.fade => mediaQuery.copyWith(disableAnimations: true),
+    };
+
     // The board is the bottom of the screen: keep cards above the home
     // indicator (HIG Layout, safe areas).
-    return SafeArea(
+    return MediaQuery(
+      data: boardMediaQuery,
+      child: SafeArea(
       top: false,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -67,6 +80,7 @@ class GameBoard extends ConsumerWidget {
             child: Center(child: board),
           );
         },
+      ),
       ),
     );
   }

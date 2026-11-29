@@ -157,6 +157,16 @@ class PowerUpInventory {
     return PowerUpInventory(quantities: newQuantities);
   }
 
+  /// Takes [amount] back out, for undoing a purchase; null when fewer are
+  /// left (some were used in the meantime).
+  PowerUpInventory? remove(PowerUpType type, int amount) {
+    if (getQuantity(type) < amount) return null;
+    final newQuantities = Map<PowerUpType, int>.from(quantities);
+    newQuantities[type] = newQuantities[type]! - amount;
+    if (newQuantities[type] == 0) newQuantities.remove(type);
+    return PowerUpInventory(quantities: newQuantities);
+  }
+
   /// Get total power-ups count
   int get totalCount => quantities.values.fold(0, (a, b) => a + b);
 

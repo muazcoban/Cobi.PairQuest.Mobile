@@ -156,34 +156,26 @@ class WalletNotifier extends StateNotifier<PlayerWallet> {
   /// Check if can afford gems
   bool canAffordGems(int amount) => state.canAffordGems(amount);
 
-  /// Award coins for game completion
+  /// Award coins for game completion. [wonBefore] and [previousStars]
+  /// describe the level before this win (see [CoinRewards.forLevelWin]).
   Future<int> awardGameCompletion({
     required int level,
     required int stars,
     required bool isPerfect,
     required int maxCombo,
+    bool wonBefore = false,
+    int previousStars = 0,
   }) async {
-    int coins = CoinRewards.calculateGameWinCoins(level, stars, isPerfect);
-
-    // Add combo bonus
-    if (maxCombo > 1) {
-      coins += (maxCombo - 1) * CoinRewards.comboBonus;
-    }
-
+    final coins = CoinRewards.forLevelWin(
+      level: level,
+      stars: stars,
+      isPerfect: isPerfect,
+      maxCombo: maxCombo,
+      wonBefore: wonBefore,
+      previousStars: previousStars,
+    );
     await addCoins(coins);
     return coins;
-  }
-
-  /// Award coins for daily reward
-  Future<void> awardDailyReward(int day) async {
-    final dayIndex = (day - 1) % CoinRewards.dailyCoins.length;
-    final coins = CoinRewards.dailyCoins[dayIndex];
-    await addCoins(coins);
-
-    // Day 7 also gives gems
-    if (day % 7 == 0) {
-      await addGems(5);
-    }
   }
 
   /// Award coins for quest completion

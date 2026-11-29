@@ -354,18 +354,52 @@ class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
     setState(() => _buying = false);
 
     final messenger = ScaffoldMessenger.of(context);
-    if (success) Navigator.of(context).pop();
+    if (!success) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            _currency == _Currency.coins ? l10n.notEnoughCoins : l10n.notEnoughGems,
+          ),
+          backgroundColor: AppColors.error,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    // A few seconds to take it back, in case the wrong item or amount was
+    // picked. The sheet is closed, so the values are captured here.
+    final type = _powerUp.type;
+    final quantity = _quantity;
+    final spentCoins = _currency == _Currency.coins ? _total : 0;
+    final spentGems = _currency == _Currency.gems ? _total : 0;
+    Navigator.of(context).pop();
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          success
-              ? l10n.shopPurchased(_quantity, name)
-              : (_currency == _Currency.coins
-                    ? l10n.notEnoughCoins
-                    : l10n.notEnoughGems),
+        content: Text(l10n.shopPurchased(quantity, name)),
+        backgroundColor: AppColors.success,
+        duration: const Duration(seconds: 5),
+        // A snackbar with an action stays until dismissed by default; this
+        // one would then cover the shop for good.
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.shopUndo,
+          textColor: Colors.white,
+          onPressed: () async {
+            final undone = await inventory.undoPurchase(
+              type,
+              quantity: quantity,
+              coins: spentCoins,
+              gems: spentGems,
+            );
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(undone ? l10n.shopUndone : l10n.shopUndoFailed),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          },
         ),
-        backgroundColor: success ? AppColors.success : AppColors.error,
-        duration: const Duration(seconds: 2),
       ),
     );
   }

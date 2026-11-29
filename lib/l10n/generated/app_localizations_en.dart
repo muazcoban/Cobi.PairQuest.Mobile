@@ -1227,4 +1227,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String shopPurchased(Object count, Object item) {
     return '$item ×$count bought';
   }
+
+  @override
+  String get cardMotion => 'Card animation';
+
+  @override
+  String get cardMotionSystem => 'Follow the device';
+
+  @override
+  String get cardMotionFlip => 'Flip the cards';
+
+  @override
+  String get cardMotionFade => 'Fade';
+
+  @override
+  String get shopUndo => 'Undo';
+
+  @override
+  String get shopUndone => 'Purchase undone';
+
+  @override
+  String get shopUndoFailed => 'Can\'t undo: some were already used';
+
+  @override
+  String get ageScreenPickDecade => 'Which years were you born between?';
+
+  @override
+  String get ageScreenChangeDecade => 'Change';
 }

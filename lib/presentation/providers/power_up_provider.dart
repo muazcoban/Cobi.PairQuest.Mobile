@@ -160,6 +160,25 @@ class PowerUpInventoryNotifier extends StateNotifier<PowerUpInventory> {
     await _saveInventoryWithSync();
   }
 
+  /// Undoes a purchase from the shop's snackbar: the items go back and the
+  /// coins or gems return. Refused when the items are no longer all there.
+  Future<bool> undoPurchase(
+    PowerUpType type, {
+    required int quantity,
+    int coins = 0,
+    int gems = 0,
+  }) async {
+    final newInventory = state.remove(type, quantity);
+    if (newInventory == null) return false;
+
+    state = newInventory;
+    await _saveInventoryWithSync();
+    final wallet = _ref.read(walletProvider.notifier);
+    if (coins > 0) await wallet.addCoins(coins);
+    if (gems > 0) await wallet.addGems(gems);
+    return true;
+  }
+
   /// Use a power-up from inventory
   Future<bool> usePowerUp(PowerUpType type) async {
     final newInventory = state.use(type);

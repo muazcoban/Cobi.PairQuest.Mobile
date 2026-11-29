@@ -121,4 +121,34 @@ void main() {
     expect(gems(), 1);
     expect(owned(PowerUpType.magnet), 1);
   });
+
+  testWidgets('a purchase can be undone from the snackbar', (tester) async {
+    await pumpShop(tester, coins: 200);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Satın al').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Satın al · 50 altın'));
+    await tester.pumpAndSettle();
+    expect(coins(), 150);
+
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(coins(), 200);
+    expect(owned(PowerUpType.peek), 0);
+    expect(find.text('Satın alma geri alındı'), findsOneWidget);
+  });
+
+  testWidgets('the undo snackbar goes away on its own', (tester) async {
+    await pumpShop(tester, coins: 200);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Satın al').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Satın al · 50 altın'));
+    await tester.pumpAndSettle();
+    expect(find.text('Geri al'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Geri al'), findsNothing);
+  });
 }
