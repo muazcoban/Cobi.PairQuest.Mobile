@@ -40,6 +40,41 @@ service cloud.firestore {
           || friendship.user2Id == request.auth.uid;
     }
 
+    // The player whose turn it is in a running game.
+    function isPlayerOnTurn(game) {
+      return game.status == 'inProgress'
+          && game.players[game.currentPlayerIndex].oddserId == request.auth.uid;
+    }
+
+    // PendingCard.toFirestore: the first card the player on turn tapped,
+    // for the current move, on a card that is still in play, stamped with
+    // the server time.
+    function isValidPendingCard(game, card) {
+      return card is map
+          && card.keys().hasAll(['oddserId', 'position', 'moveCount', 'at'])
+          && card.keys().hasOnly(['oddserId', 'position', 'moveCount', 'at'])
+          && card.oddserId == request.auth.uid
+          && card.position is int
+          && card.position >= 0
+          && card.position < game.cardPairIds.size()
+          && !(game.cardPairIds[card.position] in game.get('matchedPairIds', []))
+          && card.moveCount == game.get('moves', []).size()
+          && card.at == request.time;
+    }
+
+    // pendingCard shows the opponent the first card of a turn before the
+    // move is written. Only the player on turn sets it, in a write of its
+    // own, and only that player clears it (with the move or the skipped
+    // turn). App versions up to 2.4.1 never touch it, so their moves,
+    // skips and game ends leave it unchanged and pass.
+    function isAllowedPendingCardChange() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pendingCard'])
+          || (isPlayerOnTurn(resource.data)
+              && (!('pendingCard' in request.resource.data)
+                  || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pendingCard'])
+                      && isValidPendingCard(resource.data, request.resource.data.pendingCard))));
+    }
+
     // ========== USER PROFILES ==========
 
     match /users/{userId} {
@@ -77,7 +112,8 @@ service cloud.firestore {
       // In production, this should be server-side only via Cloud Functions
       allow update: if isAuthenticated() &&
         isGamePlayer(resource.data) &&
-        request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null);
+        request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null) &&
+        isAllowedPendingCardChange();
 
       // Don't allow delete (games are historical records)
       allow delete: if false;

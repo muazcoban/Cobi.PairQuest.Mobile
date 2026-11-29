@@ -1,3 +1,6 @@
+// freezed moves @JsonKey from the factory parameter to the generated field,
+// where it applies; the analyzer only sees the parameter.
+// ignore_for_file: invalid_annotation_target
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'online_player.dart';
@@ -118,6 +121,12 @@ abstract class OnlineGame with _$OnlineGame {
 
     /// Last activity timestamp (for timeout detection)
     @TimestampConverter() DateTime? lastActivityAt,
+
+    /// First card of the current turn, before the move exists; see
+    /// [PendingCard]. Read by hand in [OnlineGame.fromFirestore] and left
+    /// out of [toFirestore]: only the player on turn writes it, on its own.
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    PendingCard? pendingCard,
   }) = _OnlineGame;
 
   factory OnlineGame.fromJson(Map<String, dynamic> json) =>
@@ -126,7 +135,41 @@ abstract class OnlineGame with _$OnlineGame {
   /// Create from Firestore document
   factory OnlineGame.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    return OnlineGame.fromJson({...data, 'id': doc.id});
+    return OnlineGame.fromJson({...data, 'id': doc.id}).copyWith(
+      pendingCard: PendingCard.tryParse(data[PendingCard.field]),
+    );
+  }
+
+  /// Position of the opponent's first card of this turn, to show face up
+  /// before their move arrives; null when there is nothing to show.
+  ///
+  /// The field is only a hint. App versions up to 2.4.1 never write or
+  /// clear it, and an app closed mid-turn leaves it behind, so it is
+  /// ignored unless it belongs to the player on turn (not [viewerId]),
+  /// was written for the current move, is younger than
+  /// [PendingCard.maxAge] and points at a card that is still in play.
+  int? opponentPendingPosition(String? viewerId, {DateTime? now}) {
+    final card = pendingCard;
+    final mover = currentPlayer;
+    if (card == null ||
+        mover == null ||
+        status != OnlineGameStatus.inProgress ||
+        card.oddserId != mover.oddserId ||
+        card.oddserId == viewerId ||
+        card.moveCount != moves.length ||
+        card.position < 0 ||
+        card.position >= cardPairIds.length ||
+        matchedPairIds.contains(cardPairIds[card.position])) {
+      return null;
+    }
+    // The writer's own copy has no time until the server sets it. A clock
+    // that runs behind gives a negative age, which still counts as fresh.
+    final at = card.at;
+    if (at != null &&
+        (now ?? DateTime.now()).difference(at) > PendingCard.maxAge) {
+      return null;
+    }
+    return card.position;
   }
 
   /// Total cards in the grid
@@ -224,4 +267,81 @@ abstract class GameMove with _$GameMove {
 
   factory GameMove.fromJson(Map<String, dynamic> json) =>
       _$GameMoveFromJson(json);
+}
+
+/// The first card the player on turn has tapped, stored on the game as
+/// `pendingCard` so the opponent sees it turn over at once instead of
+/// waiting for the whole move.
+///
+/// Only the player on turn sets it (see firestore.rules), and the same
+/// player clears it when the move is submitted or the turn is skipped.
+/// [moveCount] ties it to one move: a late write after the move landed no
+/// longer matches. App versions up to 2.4.1 neither write nor read it.
+@immutable
+class PendingCard {
+  const PendingCard({
+    required this.oddserId,
+    required this.position,
+    required this.moveCount,
+    this.at,
+  });
+
+  /// Field name on the game document.
+  static const String field = 'pendingCard';
+
+  /// A turn lasts 30 seconds; anything older was left behind by an app
+  /// that closed mid-turn. The margin covers small clock differences
+  /// between the server and this device.
+  static const Duration maxAge = Duration(seconds: 40);
+
+  /// Player who tapped the card. Keeps the historical `oddserId` spelling
+  /// used by the rest of the game document.
+  final String oddserId;
+
+  /// Card index on the board.
+  final int position;
+
+  /// Number of moves in the game when the card was tapped.
+  final int moveCount;
+
+  /// Server time of the write; null in the writer's own copy until the
+  /// server has set it.
+  final DateTime? at;
+
+  /// Reads the field, or returns null when it is missing or malformed.
+  static PendingCard? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final oddserId = raw['oddserId'];
+    final position = raw['position'];
+    final moveCount = raw['moveCount'];
+    final at = raw['at'];
+    if (oddserId is! String || position is! int || moveCount is! int) {
+      return null;
+    }
+    return PendingCard(
+      oddserId: oddserId,
+      position: position,
+      moveCount: moveCount,
+      at: at is Timestamp ? at.toDate() : null,
+    );
+  }
+
+  /// The field as written; the server sets the time, which the rules check.
+  Map<String, dynamic> toFirestore() => {
+        'oddserId': oddserId,
+        'position': position,
+        'moveCount': moveCount,
+        'at': FieldValue.serverTimestamp(),
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PendingCard &&
+      other.oddserId == oddserId &&
+      other.position == position &&
+      other.moveCount == moveCount &&
+      other.at == at;
+
+  @override
+  int get hashCode => Object.hash(oddserId, position, moveCount, at);
 }
