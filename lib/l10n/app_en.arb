@@ -405,5 +405,14 @@
   "ageScreenContinue": "Continue",
   "significantUpdateAds": "This update adds ads and an optional one-time purchase that removes the ads between levels.",
   "ageScreenPickYear": "Pick your year",
-  "termsOfUse": "Terms of Use"
+  "termsOfUse": "Terms of Use",
+  "shopBuy": "Buy",
+  "shopUsedInSolo": "Used in single-player games.",
+  "shopQuantity": "Quantity",
+  "shopPayWith": "Pay with",
+  "shopBuyForCoins": "Buy · {amount} coins",
+  "shopBuyForGems": "Buy · {amount} gems",
+  "shopGemConfirmTitle": "Buy with gems?",
+  "shopGemConfirmBody": "This spends {amount} gems on {item} ×{count}.",
+  "shopPurchased": "{item} ×{count} bought"
 }

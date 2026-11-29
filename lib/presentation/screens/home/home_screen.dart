@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/game_config.dart';
-import '../../../domain/entities/daily_reward.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/services/age_signals_service.dart';
@@ -82,7 +81,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
     }
 
-    if (ref.read(effectiveAgeGroupProvider) == null) {
+    final firstLaunch = ref.read(effectiveAgeGroupProvider) == null;
+    if (firstLaunch) {
       await Navigator.of(context).push(
         MaterialPageRoute(fullscreenDialog: true, builder: (_) => const AgeScreen()),
       );
@@ -101,7 +101,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (ref.read(onlineAllowedProvider)) {
       NotificationService().enableRemoteMessaging();
     }
-    await _checkDailyReward();
+    // On the first launch the age screen has just closed: a second window
+    // on top of it hid the menu (HIG Alerts: avoid an alert at launch). The
+    // first daily reward waits for the next launch; it stays claimable.
+    if (!firstLaunch) await _checkDailyReward();
   }
 
   /// The update that added ads and the purchase is a "significant change"
@@ -124,30 +127,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // Check if reward can be claimed after loading
     if (!mounted) return;
+    // No snackbar after the claim: it covered the bottom of the menu, and
+    // the wallet at the top already shows the new amount.
     if (rewardNotifier.canClaim) {
       showDialog(
         context: context,
         builder: (context) => const DailyRewardDialog(),
-      ).then((reward) {
-        if (reward != null && mounted) {
-          final message = _buildRewardMessage(
-            AppLocalizations.of(context)!,
-            reward,
-          );
-          if (message.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(message),
-                backgroundColor: AppColors.successStrong,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            );
-          }
-        }
-      });
+      );
     }
   }
 
@@ -239,9 +225,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(height: 32),
 
-                        // Only for players who have not signed in, 13+
-                        if (onlineAllowed) const SignInPromptCard(),
-
                         // Play Button - Classic Mode
                         _MenuButton(
                           icon: Icons.play_arrow_rounded,
@@ -314,6 +297,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                         ),
+
+                        // Only for players who have not signed in, 13+, and
+                        // only after their first game
+                        if (onlineAllowed) const SignInPromptCard(),
 
                         const SizedBox(height: 24),
 
@@ -398,15 +385,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
-  }
-
-  String _buildRewardMessage(AppLocalizations l10n, DailyReward reward) {
-    final parts = [
-      if (reward.coins > 0) l10n.rewardCoins(reward.coins),
-      if (reward.gems > 0) l10n.rewardGems(reward.gems),
-      if (reward.powerUpId != null) l10n.rewardPowerUp,
-    ];
-    return parts.isEmpty ? '' : l10n.rewardClaimed(parts.join(', '));
   }
 }
 
@@ -546,14 +524,7 @@ class _WalletButton extends ConsumerWidget {
               size: 20,
             ),
             const SizedBox(width: 4),
-            Text(
-              _formatAmount(wallet.coins),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+            _PoppingAmount(text: _formatAmount(wallet.coins)),
             const SizedBox(width: 8),
             const Icon(
               Icons.diamond_rounded,
@@ -561,14 +532,7 @@ class _WalletButton extends ConsumerWidget {
               size: 18,
             ),
             const SizedBox(width: 4),
-            Text(
-              wallet.gems.toString(),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+            _PoppingAmount(text: wallet.gems.toString()),
           ],
         ),
       ),
@@ -582,5 +546,37 @@ class _WalletButton extends ConsumerWidget {
       return '${(amount / 1000).toStringAsFixed(1)}K';
     }
     return amount.toString();
+  }
+}
+
+/// A wallet amount that pops in when it changes, so a reward shows up where
+/// the money is instead of in a snackbar over the menu.
+class _PoppingAmount extends StatelessWidget {
+  final String text;
+
+  const _PoppingAmount({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: Tween<double>(begin: 1.4, end: 1.0).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+        ),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      // Only the new amount is drawn; the old one does not fade out beside it.
+      layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
+      child: Text(
+        text,
+        key: ValueKey(text),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+    );
   }
 }

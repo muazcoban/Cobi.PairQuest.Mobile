@@ -161,6 +161,46 @@ void main() {
     expect(_state(c).isProcessing, isFalse);
   });
 
+  testWidgets('a mismatched pair stays face up for the hold time', (tester) async {
+    final c = await _createContainer(tester);
+    final n = await _startLevel(tester, c, level: 2);
+
+    final cards = _game(c).cards;
+    final a = cards.first;
+    final b = cards.firstWhere((card) => card.pairId != a.pairId);
+
+    await _tap(tester, n, a.id);
+    final mismatch = n.selectCard(b.id);
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(_state(c).isShowingMismatch, isTrue);
+    expect(_game(c).cards.firstWhere((card) => card.id == b.id).state, CardState.revealed);
+
+    await tester.pump(const Duration(milliseconds: 200));
+    await mismatch;
+    expect(_state(c).isShowingMismatch, isFalse);
+    expect(_game(c).cards.every((card) => card.state == CardState.hidden), isTrue);
+  });
+
+  testWidgets('a tap on the board turns a mismatched pair back early', (tester) async {
+    final c = await _createContainer(tester);
+    final n = await _startLevel(tester, c, level: 2);
+
+    final cards = _game(c).cards;
+    final a = cards.first;
+    final b = cards.firstWhere((card) => card.pairId != a.pairId);
+
+    await _tap(tester, n, a.id);
+    final mismatch = n.selectCard(b.id);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    n.skipMismatchHold();
+    await tester.pump();
+    await mismatch;
+
+    expect(_state(c).isProcessing, isFalse);
+    expect(_game(c).cards.every((card) => card.state == CardState.hidden), isTrue);
+  });
+
   testWidgets('pausing while a mismatched pair is shown keeps the game paused',
       (tester) async {
     final c = await _createContainer(tester);

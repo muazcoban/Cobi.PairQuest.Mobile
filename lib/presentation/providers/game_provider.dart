@@ -28,6 +28,9 @@ class GameStateData {
   final bool isShuffling; // Cards are being shuffled
   final int powerUpsUsedCount; // Count of power-ups used in this game
 
+  /// A mismatched pair is face up; a tap on the board turns it back early.
+  final bool isShowingMismatch;
+
   const GameStateData({
     this.currentGame,
     this.selectedCards = const [],
@@ -41,6 +44,7 @@ class GameStateData {
     this.timerFrozen = false,
     this.isShuffling = false,
     this.powerUpsUsedCount = 0,
+    this.isShowingMismatch = false,
   });
 
   GameStateData copyWith({
@@ -56,6 +60,7 @@ class GameStateData {
     bool? timerFrozen,
     bool? isShuffling,
     int? powerUpsUsedCount,
+    bool? isShowingMismatch,
   }) {
     return GameStateData(
       currentGame: currentGame ?? this.currentGame,
@@ -70,6 +75,7 @@ class GameStateData {
       timerFrozen: timerFrozen ?? this.timerFrozen,
       isShuffling: isShuffling ?? this.isShuffling,
       powerUpsUsedCount: powerUpsUsedCount ?? this.powerUpsUsedCount,
+      isShowingMismatch: isShowingMismatch ?? this.isShowingMismatch,
     );
   }
 }
@@ -463,9 +469,8 @@ class GameNotifier extends StateNotifier<GameStateData> {
 
     // Only wait for mismatch - matches feel snappier without delay
     if (!isMatch) {
-      await Future.delayed(
-        Duration(milliseconds: GameConfig.cardMatchDelay),
-      );
+      state = state.copyWith(isShowingMismatch: true);
+      await _holdMismatch();
 
       // Continue from the current game, not the copy taken before the delay:
       // the player may have paused, the timer may have ticked, or the game may
@@ -616,6 +621,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
           ),
           selectedCards: [],
           isProcessing: false,
+          isShowingMismatch: false,
           showTurnTransition: true,
         );
 
@@ -636,9 +642,37 @@ class GameNotifier extends StateNotifier<GameStateData> {
           ),
           selectedCards: [],
           isProcessing: false,
+          isShowingMismatch: false,
         );
       }
     }
+  }
+
+  /// Completes when a mismatched pair may turn back: after
+  /// [GameConfig.mismatchHoldDuration], or earlier through [skipMismatchHold].
+  Completer<void>? _mismatchHold;
+
+  Future<void> _holdMismatch() {
+    final hold = Completer<void>();
+    _mismatchHold = hold;
+    final timer = Timer(
+      const Duration(milliseconds: GameConfig.mismatchHoldDuration),
+      () {
+        if (!hold.isCompleted) hold.complete();
+      },
+    );
+    return hold.future.whenComplete(() {
+      timer.cancel();
+      if (identical(_mismatchHold, hold)) _mismatchHold = null;
+    });
+  }
+
+  /// The player tapped the board while a mismatched pair is face up: turn
+  /// the cards back now. HIG Motion: people should not have to wait for a
+  /// repeated animation to finish.
+  void skipMismatchHold() {
+    final hold = _mismatchHold;
+    if (hold != null && !hold.isCompleted) hold.complete();
   }
 
   /// Updates the current player's stats in multiplayer mode
@@ -1146,6 +1180,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
     _stopTimer();
     _stopPreviewTimer();
     _stopAllPowerUpTimers();
+    skipMismatchHold(); // releases the waiting check and cancels its timer
     super.dispose();
   }
 }

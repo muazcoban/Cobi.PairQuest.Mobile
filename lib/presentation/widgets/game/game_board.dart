@@ -55,7 +55,17 @@ class GameBoard extends ConsumerWidget {
             );
           }
 
-          return Center(child: board);
+          // While a mismatched pair is face up, a tap anywhere on the board
+          // turns it back at once instead of waiting. VoiceOver users simply
+          // wait; the tap is a shortcut, not a control.
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: gameState.isShowingMismatch
+                ? ref.read(gameProvider.notifier).skipMismatchHold
+                : null,
+            child: Center(child: board),
+          );
         },
       ),
     );

@@ -727,5 +727,14 @@
   "ageScreenContinue": "Devam",
   "significantUpdateAds": "Bu güncelleme reklam ve seviye aralarındaki reklamları kaldıran isteğe bağlı, tek seferlik bir satın alma ekliyor.",
   "ageScreenPickYear": "Yılını seç",
-  "termsOfUse": "Kullanım Şartları"
+  "termsOfUse": "Kullanım Şartları",
+  "shopBuy": "Satın al",
+  "shopUsedInSolo": "Tek oyunculu oyunlarda kullanılır.",
+  "shopQuantity": "Adet",
+  "shopPayWith": "Ödeme",
+  "shopBuyForCoins": "Satın al · {amount} altın",
+  "shopBuyForGems": "Satın al · {amount} elmas",
+  "shopGemConfirmTitle": "Elmasla satın alınsın mı?",
+  "shopGemConfirmBody": "{item} ×{count} için {amount} elmas harcanacak.",
+  "shopPurchased": "{item} ×{count} alındı"
 }

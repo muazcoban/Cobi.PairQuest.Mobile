@@ -2311,6 +2311,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kullanım Şartları'**
   String get termsOfUse;
+
+  /// No description provided for @shopBuy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın al'**
+  String get shopBuy;
+
+  /// No description provided for @shopUsedInSolo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek oyunculu oyunlarda kullanılır.'**
+  String get shopUsedInSolo;
+
+  /// No description provided for @shopQuantity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adet'**
+  String get shopQuantity;
+
+  /// No description provided for @shopPayWith.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme'**
+  String get shopPayWith;
+
+  /// No description provided for @shopBuyForCoins.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın al · {amount} altın'**
+  String shopBuyForCoins(Object amount);
+
+  /// No description provided for @shopBuyForGems.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın al · {amount} elmas'**
+  String shopBuyForGems(Object amount);
+
+  /// No description provided for @shopGemConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elmasla satın alınsın mı?'**
+  String get shopGemConfirmTitle;
+
+  /// No description provided for @shopGemConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{item} ×{count} için {amount} elmas harcanacak.'**
+  String shopGemConfirmBody(Object amount, Object count, Object item);
+
+  /// No description provided for @shopPurchased.
+  ///
+  /// In tr, this message translates to:
+  /// **'{item} ×{count} alındı'**
+  String shopPurchased(Object count, Object item);
 }
 
 class _AppLocalizationsDelegate

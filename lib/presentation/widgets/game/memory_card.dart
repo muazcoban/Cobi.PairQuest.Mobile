@@ -49,9 +49,16 @@ class _MemoryCardState extends State<MemoryCard>
   @override
   void initState() {
     super.initState();
+    // When the system asks for less motion, Flutter runs every animation at
+    // 5% of its duration. On Android that request comes from turning the
+    // animation scale off (Developer options, "Remove animations", some
+    // battery savers), so the card changed in a single frame. "preserve"
+    // keeps the full duration; with less motion the card fades instead of
+    // flipping (see didChangeDependencies).
     _controller = AnimationController(
       duration: const Duration(milliseconds: GameConfig.cardFlipDuration),
       vsync: this,
+      animationBehavior: AnimationBehavior.preserve,
     );
 
     _matchController = AnimationController(
@@ -60,7 +67,7 @@ class _MemoryCardState extends State<MemoryCard>
     );
 
     _shakeController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: GameConfig.cardShakeDuration),
       vsync: this,
     );
 
@@ -105,6 +112,9 @@ class _MemoryCardState extends State<MemoryCard>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _controller.duration = Duration(
+      milliseconds: _reduceMotion ? GameConfig.cardFadeDuration : GameConfig.cardFlipDuration,
+    );
     _syncHintGlow();
   }
 
@@ -145,11 +155,17 @@ class _MemoryCardState extends State<MemoryCard>
         if (!_reduceMotion) _matchController.forward(from: 0);
       }
     } else if (widget.card.state == CardState.hidden) {
-      // Play shake animation when card is hidden again (mismatch)
       if (_showFront && !_reduceMotion) {
-        _shakeController.forward(from: 0);
+        // Mismatch: shake the open card first, then turn it back. Played at
+        // the same time, the two motions blurred into one.
+        _shakeController.forward(from: 0).whenCompleteOrCancel(() {
+          if (mounted && widget.card.state == CardState.hidden) {
+            _controller.reverse();
+          }
+        });
+      } else {
+        _controller.reverse();
       }
-      _controller.reverse();
     }
   }
 
@@ -183,16 +199,28 @@ class _MemoryCardState extends State<MemoryCard>
     );
   }
 
-  /// Reduce Motion: a short cross-fade replaces the flip (HIG Accessibility:
-  /// "Replacing transitions in x-, y-, and z-axes with fades").
+  /// Reduce Motion: a cross-fade replaces the flip (HIG Accessibility:
+  /// "Replacing transitions in x-, y-, and z-axes with fades"). It runs on
+  /// the flip controller, so it keeps its 250 ms when the system shortens
+  /// animations.
   Widget _buildStill() {
-    final faceUp = widget.card.state != CardState.hidden;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 150),
-      child: KeyedSubtree(
-        key: ValueKey(faceUp),
-        child: _buildSurface(faceUp, mirrored: false),
-      ),
+    return AnimatedBuilder(
+      animation: _flipAnimation,
+      builder: (context, child) {
+        final faceOpacity = _flipAnimation.value;
+        if (faceOpacity <= 0) return _buildSurface(false, mirrored: false);
+        if (faceOpacity >= 1) return _buildSurface(true, mirrored: false);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            _buildSurface(false, mirrored: false),
+            Opacity(
+              opacity: faceOpacity,
+              child: _buildSurface(true, mirrored: false),
+            ),
+          ],
+        );
+      },
     );
   }
 
