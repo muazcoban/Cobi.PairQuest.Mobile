@@ -1191,4 +1191,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get termsOfUse => 'Kullanım Şartları';
+
+  @override
+  String get shopBuy => 'Satın al';
+
+  @override
+  String get shopUsedInSolo => 'Tek oyunculu oyunlarda kullanılır.';
+
+  @override
+  String get shopQuantity => 'Adet';
+
+  @override
+  String get shopPayWith => 'Ödeme';
+
+  @override
+  String shopBuyForCoins(Object amount) {
+    return 'Satın al · $amount altın';
+  }
+
+  @override
+  String shopBuyForGems(Object amount) {
+    return 'Satın al · $amount elmas';
+  }
+
+  @override
+  String get shopGemConfirmTitle => 'Elmasla satın alınsın mı?';
+
+  @override
+  String shopGemConfirmBody(Object amount, Object count, Object item) {
+    return '$item ×$count için $amount elmas harcanacak.';
+  }
+
+  @override
+  String shopPurchased(Object count, Object item) {
+    return '$item ×$count alındı';
+  }
 }

@@ -12,4 +12,9 @@ void main() {
     expect(SignInPromptCard.isDue(now.subtract(const Duration(days: 6)), now), isFalse);
     expect(SignInPromptCard.isDue(now.subtract(const Duration(days: 7)), now), isTrue);
   });
+
+  test('waits until the player has finished a game', () {
+    expect(SignInPromptCard.hasPlayedEnough(0), isFalse);
+    expect(SignInPromptCard.hasPlayedEnough(1), isTrue);
+  });
 }

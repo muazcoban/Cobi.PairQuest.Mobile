@@ -1192,4 +1192,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get shopBuy => 'Buy';
+
+  @override
+  String get shopUsedInSolo => 'Used in single-player games.';
+
+  @override
+  String get shopQuantity => 'Quantity';
+
+  @override
+  String get shopPayWith => 'Pay with';
+
+  @override
+  String shopBuyForCoins(Object amount) {
+    return 'Buy · $amount coins';
+  }
+
+  @override
+  String shopBuyForGems(Object amount) {
+    return 'Buy · $amount gems';
+  }
+
+  @override
+  String get shopGemConfirmTitle => 'Buy with gems?';
+
+  @override
+  String shopGemConfirmBody(Object amount, Object count, Object item) {
+    return 'This spends $amount gems on $item ×$count.';
+  }
+
+  @override
+  String shopPurchased(Object count, Object item) {
+    return '$item ×$count bought';
+  }
 }

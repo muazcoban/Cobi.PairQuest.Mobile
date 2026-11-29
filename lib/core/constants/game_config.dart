@@ -4,8 +4,17 @@ class GameConfig {
 
   // Animation durations (milliseconds)
   static const int cardFlipDuration = 400;
-  static const int cardMatchDelay = 800;
-  static const int cardShakeDuration = 400;
+
+  /// Cross-fade that replaces the flip when the system asks for less motion.
+  static const int cardFadeDuration = 250;
+
+  /// How long a mismatched pair stays face up before it turns back, counted
+  /// from the second tap. With the flip in and the 300 ms shake before the
+  /// flip out, the second card's picture shows for about 1.3 s (fully open
+  /// for about 1.1 s). It was 0.8 s (0.6 s fully open), which testers found
+  /// too fast. A tap on the board ends the wait early.
+  static const int mismatchHoldDuration = 1000;
+  static const int cardShakeDuration = 300;
   static const int scorePopupDuration = 1000;
   static const int gameCompletionDelay = 1200; // Delay before showing completion popup
 

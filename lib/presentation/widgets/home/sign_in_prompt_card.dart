@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/stats_provider.dart';
 import '../../screens/auth/auth_screen.dart';
 
 /// Invites a player who has not signed in to do so, with what they gain.
@@ -20,6 +21,11 @@ class SignInPromptCard extends ConsumerStatefulWidget {
   /// Whether a card dismissed at [dismissedAt] shows again at [now].
   static bool isDue(DateTime? dismissedAt, DateTime now) =>
       dismissedAt == null || now.difference(dismissedAt) >= hiddenFor;
+
+  /// A new player plays first: on the very first launch the card pushed the
+  /// game modes off small screens, and testers read it as text covering the
+  /// menu. It appears once a game has been finished.
+  static bool hasPlayedEnough(int gamesPlayed) => gamesPlayed >= 1;
 
   @override
   ConsumerState<SignInPromptCard> createState() => _SignInPromptCardState();
@@ -56,13 +62,17 @@ class _SignInPromptCardState extends ConsumerState<SignInPromptCard> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final signedIn = authState.isAuthenticated && !authState.isAnonymous;
-    if (signedIn || !_due) return const SizedBox.shrink();
+    final gamesPlayed = ref.watch(statsProvider.select((s) => s.totalGamesPlayed));
+    if (signedIn || !_due || !SignInPromptCard.hasPlayedEnough(gamesPlayed)) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
 
+    // Sits under the menu, so the game modes stay at the top of the screen.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(top: 24),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
