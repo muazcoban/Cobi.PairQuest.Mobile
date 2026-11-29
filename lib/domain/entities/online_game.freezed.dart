@@ -34,7 +34,10 @@ mixin _$OnlineGame {
 @TimestampConverterNonNull() DateTime get createdAt;/// Game start time (when both players ready)
 @TimestampConverter() DateTime? get startedAt;/// Game completion time
 @TimestampConverter() DateTime? get completedAt;/// Last activity timestamp (for timeout detection)
-@TimestampConverter() DateTime? get lastActivityAt;
+@TimestampConverter() DateTime? get lastActivityAt;/// First card of the current turn, before the move exists; see
+/// [PendingCard]. Read by hand in [OnlineGame.fromFirestore] and left
+/// out of [toFirestore]: only the player on turn writes it, on its own.
+@JsonKey(includeFromJson: false, includeToJson: false) PendingCard? get pendingCard;
 /// Create a copy of OnlineGame
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,16 +50,16 @@ $OnlineGameCopyWith<OnlineGame> get copyWith => _$OnlineGameCopyWithImpl<OnlineG
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineGame&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.level, level) || other.level == level)&&(identical(other.rows, rows) || other.rows == rows)&&(identical(other.cols, cols) || other.cols == cols)&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other.players, players)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&const DeepCollectionEquality().equals(other.cardPairIds, cardPairIds)&&const DeepCollectionEquality().equals(other.matchedPairIds, matchedPairIds)&&const DeepCollectionEquality().equals(other.moves, moves)&&(identical(other.winnerId, winnerId) || other.winnerId == winnerId)&&(identical(other.extraTurnAwarded, extraTurnAwarded) || other.extraTurnAwarded == extraTurnAwarded)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineGame&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.level, level) || other.level == level)&&(identical(other.rows, rows) || other.rows == rows)&&(identical(other.cols, cols) || other.cols == cols)&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other.players, players)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&const DeepCollectionEquality().equals(other.cardPairIds, cardPairIds)&&const DeepCollectionEquality().equals(other.matchedPairIds, matchedPairIds)&&const DeepCollectionEquality().equals(other.moves, moves)&&(identical(other.winnerId, winnerId) || other.winnerId == winnerId)&&(identical(other.extraTurnAwarded, extraTurnAwarded) || other.extraTurnAwarded == extraTurnAwarded)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt)&&(identical(other.pendingCard, pendingCard) || other.pendingCard == pendingCard));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,status,mode,level,rows,cols,theme,const DeepCollectionEquality().hash(players),currentPlayerIndex,const DeepCollectionEquality().hash(cardPairIds),const DeepCollectionEquality().hash(matchedPairIds),const DeepCollectionEquality().hash(moves),winnerId,extraTurnAwarded,createdAt,startedAt,completedAt,lastActivityAt);
+int get hashCode => Object.hashAll([runtimeType,id,status,mode,level,rows,cols,theme,const DeepCollectionEquality().hash(players),currentPlayerIndex,const DeepCollectionEquality().hash(cardPairIds),const DeepCollectionEquality().hash(matchedPairIds),const DeepCollectionEquality().hash(moves),winnerId,extraTurnAwarded,createdAt,startedAt,completedAt,lastActivityAt,pendingCard]);
 
 @override
 String toString() {
-  return 'OnlineGame(id: $id, status: $status, mode: $mode, level: $level, rows: $rows, cols: $cols, theme: $theme, players: $players, currentPlayerIndex: $currentPlayerIndex, cardPairIds: $cardPairIds, matchedPairIds: $matchedPairIds, moves: $moves, winnerId: $winnerId, extraTurnAwarded: $extraTurnAwarded, createdAt: $createdAt, startedAt: $startedAt, completedAt: $completedAt, lastActivityAt: $lastActivityAt)';
+  return 'OnlineGame(id: $id, status: $status, mode: $mode, level: $level, rows: $rows, cols: $cols, theme: $theme, players: $players, currentPlayerIndex: $currentPlayerIndex, cardPairIds: $cardPairIds, matchedPairIds: $matchedPairIds, moves: $moves, winnerId: $winnerId, extraTurnAwarded: $extraTurnAwarded, createdAt: $createdAt, startedAt: $startedAt, completedAt: $completedAt, lastActivityAt: $lastActivityAt, pendingCard: $pendingCard)';
 }
 
 
@@ -67,7 +70,7 @@ abstract mixin class $OnlineGameCopyWith<$Res>  {
   factory $OnlineGameCopyWith(OnlineGame value, $Res Function(OnlineGame) _then) = _$OnlineGameCopyWithImpl;
 @useResult
 $Res call({
- String id, OnlineGameStatus status, OnlineGameMode mode, int level, int rows, int cols, String theme, List<OnlinePlayer> players, int currentPlayerIndex, List<String> cardPairIds, List<String> matchedPairIds, List<GameMove> moves, String? winnerId, bool extraTurnAwarded,@TimestampConverterNonNull() DateTime createdAt,@TimestampConverter() DateTime? startedAt,@TimestampConverter() DateTime? completedAt,@TimestampConverter() DateTime? lastActivityAt
+ String id, OnlineGameStatus status, OnlineGameMode mode, int level, int rows, int cols, String theme, List<OnlinePlayer> players, int currentPlayerIndex, List<String> cardPairIds, List<String> matchedPairIds, List<GameMove> moves, String? winnerId, bool extraTurnAwarded,@TimestampConverterNonNull() DateTime createdAt,@TimestampConverter() DateTime? startedAt,@TimestampConverter() DateTime? completedAt,@TimestampConverter() DateTime? lastActivityAt,@JsonKey(includeFromJson: false, includeToJson: false) PendingCard? pendingCard
 });
 
 
@@ -84,7 +87,7 @@ class _$OnlineGameCopyWithImpl<$Res>
 
 /// Create a copy of OnlineGame
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? mode = null,Object? level = null,Object? rows = null,Object? cols = null,Object? theme = null,Object? players = null,Object? currentPlayerIndex = null,Object? cardPairIds = null,Object? matchedPairIds = null,Object? moves = null,Object? winnerId = freezed,Object? extraTurnAwarded = null,Object? createdAt = null,Object? startedAt = freezed,Object? completedAt = freezed,Object? lastActivityAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? mode = null,Object? level = null,Object? rows = null,Object? cols = null,Object? theme = null,Object? players = null,Object? currentPlayerIndex = null,Object? cardPairIds = null,Object? matchedPairIds = null,Object? moves = null,Object? winnerId = freezed,Object? extraTurnAwarded = null,Object? createdAt = null,Object? startedAt = freezed,Object? completedAt = freezed,Object? lastActivityAt = freezed,Object? pendingCard = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -104,7 +107,8 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,pendingCard: freezed == pendingCard ? _self.pendingCard : pendingCard // ignore: cast_nullable_to_non_nullable
+as PendingCard?,
   ));
 }
 
@@ -189,10 +193,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt, @JsonKey(includeFromJson: false, includeToJson: false)  PendingCard? pendingCard)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnlineGame() when $default != null:
-return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt);case _:
+return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt,_that.pendingCard);case _:
   return orElse();
 
 }
@@ -210,10 +214,10 @@ return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.co
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt, @JsonKey(includeFromJson: false, includeToJson: false)  PendingCard? pendingCard)  $default,) {final _that = this;
 switch (_that) {
 case _OnlineGame():
-return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt);case _:
+return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt,_that.pendingCard);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -230,10 +234,10 @@ return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.co
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  OnlineGameStatus status,  OnlineGameMode mode,  int level,  int rows,  int cols,  String theme,  List<OnlinePlayer> players,  int currentPlayerIndex,  List<String> cardPairIds,  List<String> matchedPairIds,  List<GameMove> moves,  String? winnerId,  bool extraTurnAwarded, @TimestampConverterNonNull()  DateTime createdAt, @TimestampConverter()  DateTime? startedAt, @TimestampConverter()  DateTime? completedAt, @TimestampConverter()  DateTime? lastActivityAt, @JsonKey(includeFromJson: false, includeToJson: false)  PendingCard? pendingCard)?  $default,) {final _that = this;
 switch (_that) {
 case _OnlineGame() when $default != null:
-return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt);case _:
+return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.cols,_that.theme,_that.players,_that.currentPlayerIndex,_that.cardPairIds,_that.matchedPairIds,_that.moves,_that.winnerId,_that.extraTurnAwarded,_that.createdAt,_that.startedAt,_that.completedAt,_that.lastActivityAt,_that.pendingCard);case _:
   return null;
 
 }
@@ -245,7 +249,7 @@ return $default(_that.id,_that.status,_that.mode,_that.level,_that.rows,_that.co
 @JsonSerializable()
 
 class _OnlineGame extends OnlineGame {
-  const _OnlineGame({required this.id, this.status = OnlineGameStatus.waiting, this.mode = OnlineGameMode.casual, required this.level, required this.rows, required this.cols, this.theme = 'animals', final  List<OnlinePlayer> players = const [], this.currentPlayerIndex = 0, final  List<String> cardPairIds = const [], final  List<String> matchedPairIds = const [], final  List<GameMove> moves = const [], this.winnerId, this.extraTurnAwarded = false, @TimestampConverterNonNull() required this.createdAt, @TimestampConverter() this.startedAt, @TimestampConverter() this.completedAt, @TimestampConverter() this.lastActivityAt}): _players = players,_cardPairIds = cardPairIds,_matchedPairIds = matchedPairIds,_moves = moves,super._();
+  const _OnlineGame({required this.id, this.status = OnlineGameStatus.waiting, this.mode = OnlineGameMode.casual, required this.level, required this.rows, required this.cols, this.theme = 'animals', final  List<OnlinePlayer> players = const [], this.currentPlayerIndex = 0, final  List<String> cardPairIds = const [], final  List<String> matchedPairIds = const [], final  List<GameMove> moves = const [], this.winnerId, this.extraTurnAwarded = false, @TimestampConverterNonNull() required this.createdAt, @TimestampConverter() this.startedAt, @TimestampConverter() this.completedAt, @TimestampConverter() this.lastActivityAt, @JsonKey(includeFromJson: false, includeToJson: false) this.pendingCard}): _players = players,_cardPairIds = cardPairIds,_matchedPairIds = matchedPairIds,_moves = moves,super._();
   factory _OnlineGame.fromJson(Map<String, dynamic> json) => _$OnlineGameFromJson(json);
 
 /// Unique game identifier (Firestore document ID)
@@ -314,6 +318,10 @@ class _OnlineGame extends OnlineGame {
 @override@TimestampConverter() final  DateTime? completedAt;
 /// Last activity timestamp (for timeout detection)
 @override@TimestampConverter() final  DateTime? lastActivityAt;
+/// First card of the current turn, before the move exists; see
+/// [PendingCard]. Read by hand in [OnlineGame.fromFirestore] and left
+/// out of [toFirestore]: only the player on turn writes it, on its own.
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  PendingCard? pendingCard;
 
 /// Create a copy of OnlineGame
 /// with the given fields replaced by the non-null parameter values.
@@ -328,16 +336,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineGame&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.level, level) || other.level == level)&&(identical(other.rows, rows) || other.rows == rows)&&(identical(other.cols, cols) || other.cols == cols)&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other._players, _players)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&const DeepCollectionEquality().equals(other._cardPairIds, _cardPairIds)&&const DeepCollectionEquality().equals(other._matchedPairIds, _matchedPairIds)&&const DeepCollectionEquality().equals(other._moves, _moves)&&(identical(other.winnerId, winnerId) || other.winnerId == winnerId)&&(identical(other.extraTurnAwarded, extraTurnAwarded) || other.extraTurnAwarded == extraTurnAwarded)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineGame&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.level, level) || other.level == level)&&(identical(other.rows, rows) || other.rows == rows)&&(identical(other.cols, cols) || other.cols == cols)&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other._players, _players)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&const DeepCollectionEquality().equals(other._cardPairIds, _cardPairIds)&&const DeepCollectionEquality().equals(other._matchedPairIds, _matchedPairIds)&&const DeepCollectionEquality().equals(other._moves, _moves)&&(identical(other.winnerId, winnerId) || other.winnerId == winnerId)&&(identical(other.extraTurnAwarded, extraTurnAwarded) || other.extraTurnAwarded == extraTurnAwarded)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt)&&(identical(other.pendingCard, pendingCard) || other.pendingCard == pendingCard));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,status,mode,level,rows,cols,theme,const DeepCollectionEquality().hash(_players),currentPlayerIndex,const DeepCollectionEquality().hash(_cardPairIds),const DeepCollectionEquality().hash(_matchedPairIds),const DeepCollectionEquality().hash(_moves),winnerId,extraTurnAwarded,createdAt,startedAt,completedAt,lastActivityAt);
+int get hashCode => Object.hashAll([runtimeType,id,status,mode,level,rows,cols,theme,const DeepCollectionEquality().hash(_players),currentPlayerIndex,const DeepCollectionEquality().hash(_cardPairIds),const DeepCollectionEquality().hash(_matchedPairIds),const DeepCollectionEquality().hash(_moves),winnerId,extraTurnAwarded,createdAt,startedAt,completedAt,lastActivityAt,pendingCard]);
 
 @override
 String toString() {
-  return 'OnlineGame(id: $id, status: $status, mode: $mode, level: $level, rows: $rows, cols: $cols, theme: $theme, players: $players, currentPlayerIndex: $currentPlayerIndex, cardPairIds: $cardPairIds, matchedPairIds: $matchedPairIds, moves: $moves, winnerId: $winnerId, extraTurnAwarded: $extraTurnAwarded, createdAt: $createdAt, startedAt: $startedAt, completedAt: $completedAt, lastActivityAt: $lastActivityAt)';
+  return 'OnlineGame(id: $id, status: $status, mode: $mode, level: $level, rows: $rows, cols: $cols, theme: $theme, players: $players, currentPlayerIndex: $currentPlayerIndex, cardPairIds: $cardPairIds, matchedPairIds: $matchedPairIds, moves: $moves, winnerId: $winnerId, extraTurnAwarded: $extraTurnAwarded, createdAt: $createdAt, startedAt: $startedAt, completedAt: $completedAt, lastActivityAt: $lastActivityAt, pendingCard: $pendingCard)';
 }
 
 
@@ -348,7 +356,7 @@ abstract mixin class _$OnlineGameCopyWith<$Res> implements $OnlineGameCopyWith<$
   factory _$OnlineGameCopyWith(_OnlineGame value, $Res Function(_OnlineGame) _then) = __$OnlineGameCopyWithImpl;
 @override @useResult
 $Res call({
- String id, OnlineGameStatus status, OnlineGameMode mode, int level, int rows, int cols, String theme, List<OnlinePlayer> players, int currentPlayerIndex, List<String> cardPairIds, List<String> matchedPairIds, List<GameMove> moves, String? winnerId, bool extraTurnAwarded,@TimestampConverterNonNull() DateTime createdAt,@TimestampConverter() DateTime? startedAt,@TimestampConverter() DateTime? completedAt,@TimestampConverter() DateTime? lastActivityAt
+ String id, OnlineGameStatus status, OnlineGameMode mode, int level, int rows, int cols, String theme, List<OnlinePlayer> players, int currentPlayerIndex, List<String> cardPairIds, List<String> matchedPairIds, List<GameMove> moves, String? winnerId, bool extraTurnAwarded,@TimestampConverterNonNull() DateTime createdAt,@TimestampConverter() DateTime? startedAt,@TimestampConverter() DateTime? completedAt,@TimestampConverter() DateTime? lastActivityAt,@JsonKey(includeFromJson: false, includeToJson: false) PendingCard? pendingCard
 });
 
 
@@ -365,7 +373,7 @@ class __$OnlineGameCopyWithImpl<$Res>
 
 /// Create a copy of OnlineGame
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? mode = null,Object? level = null,Object? rows = null,Object? cols = null,Object? theme = null,Object? players = null,Object? currentPlayerIndex = null,Object? cardPairIds = null,Object? matchedPairIds = null,Object? moves = null,Object? winnerId = freezed,Object? extraTurnAwarded = null,Object? createdAt = null,Object? startedAt = freezed,Object? completedAt = freezed,Object? lastActivityAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? mode = null,Object? level = null,Object? rows = null,Object? cols = null,Object? theme = null,Object? players = null,Object? currentPlayerIndex = null,Object? cardPairIds = null,Object? matchedPairIds = null,Object? moves = null,Object? winnerId = freezed,Object? extraTurnAwarded = null,Object? createdAt = null,Object? startedAt = freezed,Object? completedAt = freezed,Object? lastActivityAt = freezed,Object? pendingCard = freezed,}) {
   return _then(_OnlineGame(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -385,7 +393,8 @@ as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: ca
 as DateTime,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,pendingCard: freezed == pendingCard ? _self.pendingCard : pendingCard // ignore: cast_nullable_to_non_nullable
+as PendingCard?,
   ));
 }
 

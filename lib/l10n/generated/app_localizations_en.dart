@@ -1312,4 +1312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabletopTurnState => 'playing now';
+
+  @override
+  String get onlineYourTurnBanner => 'Your turn';
 }

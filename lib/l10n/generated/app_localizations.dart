@@ -2509,6 +2509,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'sıra bu oyuncuda'**
   String get tabletopTurnState;
+
+  /// No description provided for @onlineYourTurnBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra sende'**
+  String get onlineYourTurnBanner;
 }
 
 class _AppLocalizationsDelegate

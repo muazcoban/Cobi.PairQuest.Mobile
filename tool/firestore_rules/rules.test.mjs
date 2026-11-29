@@ -325,6 +325,133 @@ describe('games', () => {
   });
 });
 
+// pendingCard: the first card of a turn, shown to the opponent before the
+// move is written. Alice is on turn in every game below.
+describe('games: pendingCard', () => {
+  // dog at 0 and 2, cat at 1 and 4, mouse at 3 and 5; the dogs are matched.
+  const board = {
+    cardPairIds: ['dog', 'cat', 'dog', 'mouse', 'cat', 'mouse'],
+    matchedPairIds: ['dog'],
+    moves: [{ oddserId: ALICE, card1Position: 0, card2Position: 2, matched: true }],
+  };
+  const boardGame = (extra = {}) => ({ ...game(ALICE, BOB), ...board, ...extra });
+  // PendingCard.toFirestore
+  const card = (extra = {}) => ({ oddserId: ALICE, position: 3, moveCount: 1, at: serverTimestamp(), ...extra });
+  const left = { oddserId: ALICE, position: 3, moveCount: 1, at: Timestamp.now() };
+
+  it('the player on turn shows their first card (OnlineGameRepository.setPendingCard)', async () => {
+    await seed({ 'games/g1': boardGame() });
+    await assertSucceeds(updateDoc(doc(db(ALICE), 'games/g1'), { pendingCard: card() }));
+    // The next tap of the same turn replaces it.
+    await assertSucceeds(updateDoc(doc(db(ALICE), 'games/g1'), { pendingCard: card({ position: 5 }) }));
+  });
+
+  it('nobody else sets it, and only for a card in play on the current move', async () => {
+    await seed({ 'games/g1': boardGame(), 'games/done': boardGame({ status: 'completed' }) });
+    const ref = (uid) => doc(db(uid), 'games/g1');
+    await assertFails(updateDoc(ref(BOB), { pendingCard: card({ oddserId: BOB }) }));
+    await assertFails(updateDoc(ref(CAROL), { pendingCard: card({ oddserId: CAROL }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ oddserId: BOB }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ position: 6 }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ position: -1 }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ position: '3' }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ position: 2 }) })); // matched
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ moveCount: 0 }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ at: Timestamp.now() }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card({ extra: true }) }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: { oddserId: ALICE, position: 3, moveCount: 1 } }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: null }));
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: 3 }));
+    // A write of its own: no turn change or score on the side.
+    await assertFails(updateDoc(ref(ALICE), { pendingCard: card(), currentPlayerIndex: 1 }));
+    await assertFails(updateDoc(doc(db(ALICE), 'games/done'), { pendingCard: card() }));
+  });
+
+  it('the player on turn clears it with the move or the skipped turn (submitMove, skipTurn)', async () => {
+    await seed({ 'games/g1': boardGame({ pendingCard: left }), 'games/g2': boardGame({ pendingCard: left }) });
+    const alice = db(ALICE);
+    await assertSucceeds(runTransaction(alice, async (tx) => {
+      const ref = doc(alice, 'games/g1');
+      const snapshot = await tx.get(ref);
+      tx.update(ref, {
+        moves: [...snapshot.data().moves, { oddserId: ALICE, card1Position: 3, card2Position: 1, matched: false }],
+        currentPlayerIndex: 1,
+        extraTurnAwarded: false,
+        lastActivityAt: serverTimestamp(),
+        pendingCard: deleteField(),
+      });
+    }));
+    await assertSucceeds(runTransaction(alice, async (tx) => {
+      const ref = doc(alice, 'games/g2');
+      await tx.get(ref);
+      tx.update(ref, {
+        currentPlayerIndex: 1,
+        extraTurnAwarded: false,
+        lastActivityAt: serverTimestamp(),
+        pendingCard: deleteField(),
+      });
+    }));
+  });
+
+  it('the player not on turn cannot clear, change or take it over', async () => {
+    await seed({ 'games/g1': boardGame({ pendingCard: left }) });
+    const ref = doc(db(BOB), 'games/g1');
+    await assertFails(updateDoc(ref, { pendingCard: deleteField() }));
+    await assertFails(updateDoc(ref, { pendingCard: card({ oddserId: BOB }) }));
+    await assertFails(updateDoc(ref, { currentPlayerIndex: 1, pendingCard: deleteField() }));
+  });
+
+  it('a late write after the move is rejected', async () => {
+    // Alice's mismatch passed the turn to Bob; her pendingCard arrives late.
+    await seed({ 'games/g1': boardGame({ currentPlayerIndex: 1 }) });
+    await assertFails(updateDoc(doc(db(ALICE), 'games/g1'), { pendingCard: card() }));
+    // Alice matched and kept the turn; the late write names the old move.
+    await seed({ 'games/g2': boardGame({ moves: [...board.moves, { oddserId: ALICE, matched: true }] }) });
+    await assertFails(updateDoc(doc(db(ALICE), 'games/g2'), { pendingCard: card() }));
+  });
+
+  it('2.4.0 and 2.4.1 writes never touch it and still pass (submitMove, skipTurn, leaveGame, claimForfeitWin)', async () => {
+    await seed({
+      'games/move': boardGame({ pendingCard: left }),
+      'games/skip': boardGame({ pendingCard: left }),
+      'games/leave': boardGame({ pendingCard: left }),
+      'games/claim': boardGame({ pendingCard: left }),
+    });
+    const alice = db(ALICE);
+    await assertSucceeds(runTransaction(alice, async (tx) => {
+      const ref = doc(alice, 'games/move');
+      const snapshot = await tx.get(ref);
+      tx.update(ref, {
+        moves: [...snapshot.data().moves, { oddserId: ALICE, card1Position: 3, card2Position: 1, matched: false }],
+        currentPlayerIndex: 1,
+        extraTurnAwarded: false,
+        status: 'inProgress',
+        lastActivityAt: serverTimestamp(),
+      });
+    }));
+    await assertSucceeds(updateDoc(doc(alice, 'games/skip'), {
+      currentPlayerIndex: 1,
+      extraTurnAwarded: false,
+      lastActivityAt: serverTimestamp(),
+    }));
+    // The player not on turn ends the game; the card stays and is ignored.
+    await assertSucceeds(updateDoc(doc(db(BOB), 'games/leave'), {
+      status: 'abandoned',
+      winnerId: ALICE,
+      completedAt: serverTimestamp(),
+      lastActivityAt: serverTimestamp(),
+      statsPending: { alice: true, bob: true },
+    }));
+    await assertSucceeds(updateDoc(doc(db(BOB), 'games/claim'), {
+      status: 'abandoned',
+      winnerId: BOB,
+      completedAt: serverTimestamp(),
+      lastActivityAt: serverTimestamp(),
+      statsPending: { alice: true, bob: true },
+    }));
+  });
+});
+
 describe('matchmaking', () => {
   it('a player joins the queue only as themselves (joinQueue)', async () => {
     await assertSucceeds(addDoc(collection(db(ALICE), 'matchmaking'), queueEntry(ALICE)));

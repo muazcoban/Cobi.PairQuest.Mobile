@@ -766,5 +766,6 @@
   "tabletopScoreLabel": "{name}: {score} puan, {matches} eşleşme",
   "@tabletopScoreLabel": {"description": "VoiceOver label of a player score card in local multiplayer", "placeholders": {"name": {"type": "String"}, "score": {"type": "int"}, "matches": {"type": "int"}}},
   "tabletopTurnState": "sıra bu oyuncuda",
-  "@tabletopTurnState": {"description": "VoiceOver text appended to the score label of the player whose turn it is"}
+  "@tabletopTurnState": {"description": "VoiceOver text appended to the score label of the player whose turn it is"},
+  "onlineYourTurnBanner": "Sıra sende"
 }

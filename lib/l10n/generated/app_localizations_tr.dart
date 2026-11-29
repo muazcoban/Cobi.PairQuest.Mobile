@@ -1305,4 +1305,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tabletopTurnState => 'sıra bu oyuncuda';
+
+  @override
+  String get onlineYourTurnBanner => 'Sıra sende';
 }
