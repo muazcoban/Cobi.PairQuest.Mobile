@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/game_config.dart';
+import '../../../domain/entities/local_seating.dart';
 import '../../../domain/entities/player.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../providers/game_provider.dart';
@@ -21,6 +22,9 @@ class _MultiplayerLobbyScreenState
     extends ConsumerState<MultiplayerLobbyScreen> {
   int _playerCount = 2;
   int _selectedLevel = 5;
+
+  /// Two players sit face to face unless they choose to pass the phone.
+  LocalSeating _seating = LocalSeating.tabletop;
   final List<TextEditingController> _nameControllers = [];
 
   @override
@@ -60,6 +64,7 @@ class _MultiplayerLobbyScreenState
           level: _selectedLevel,
           playerNames: playerNames,
           theme: cardTheme,
+          seating: _playerCount == 2 ? _seating : LocalSeating.passAndPlay,
         );
 
     Navigator.of(context).pushReplacement(
@@ -92,6 +97,12 @@ class _MultiplayerLobbyScreenState
             _buildSectionTitle(l10n.playerCount),
             const SizedBox(height: 12),
             _buildPlayerCountSelector(),
+            const SizedBox(height: 32),
+
+            // Seating: face to face or pass the phone
+            _buildSectionTitle(l10n.tabletopSeatingTitle),
+            const SizedBox(height: 12),
+            _buildSeatingSelector(l10n),
             const SizedBox(height: 32),
 
             // Player names
@@ -172,6 +183,114 @@ class _MultiplayerLobbyScreenState
           ),
         );
       }).toList(),
+    );
+  }
+
+  /// Two players choose how to sit. 3 and 4 players always pass the phone:
+  /// a phone has only two edges to sit at.
+  Widget _buildSeatingSelector(AppLocalizations l10n) {
+    if (_playerCount != 2) {
+      return Text(
+        l10n.tabletopSeatingGroupNote,
+        style: TextStyle(fontSize: 14, color: AppColors.textSecondary(context)),
+      );
+    }
+
+    return Column(
+      children: [
+        _buildSeatingOption(
+          seating: LocalSeating.tabletop,
+          icon: Icons.table_restaurant_rounded,
+          title: l10n.tabletopSeatingFaceToFace,
+          hint: l10n.tabletopSeatingFaceToFaceHint,
+        ),
+        const SizedBox(height: 12),
+        _buildSeatingOption(
+          seating: LocalSeating.passAndPlay,
+          icon: Icons.swap_horiz_rounded,
+          title: l10n.tabletopSeatingPass,
+          hint: l10n.tabletopSeatingPassHint,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSeatingOption({
+    required LocalSeating seating,
+    required IconData icon,
+    required String title,
+    required String hint,
+  }) {
+    final isSelected = _seating == seating;
+
+    // One VoiceOver element per option: both texts, "selected" and "button".
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: GestureDetector(
+          onTap: () => setState(() => _seating = seating),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            constraints: const BoxConstraints(minHeight: 64),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.1)
+                  : AppColors.cardBackground(context),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.cardBorder(context),
+                width: 2,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 28,
+                  color: isSelected
+                      ? AppColors.primaryText(context)
+                      : AppColors.textSecondary(context),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hint,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isSelected) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: AppColors.primaryText(context),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

@@ -1254,4 +1254,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageScreenChangeDecade => 'Change';
+
+  @override
+  String get tabletopSeatingTitle => 'Seating';
+
+  @override
+  String get tabletopSeatingFaceToFace => 'Face to face';
+
+  @override
+  String get tabletopSeatingFaceToFaceHint =>
+      'Put the phone on the table. Player 1 sits at the bottom edge, player 2 at the top edge.';
+
+  @override
+  String get tabletopSeatingPass => 'Pass the phone';
+
+  @override
+  String get tabletopSeatingPassHint => 'Whoever has the turn holds the phone.';
+
+  @override
+  String get tabletopSeatingGroupNote =>
+      'With 3 or 4 players, the phone is passed around.';
+
+  @override
+  String get tabletopTurnBanner => 'Your turn';
+
+  @override
+  String tabletopTurnFor(String name) {
+    return '$name, your turn';
+  }
+
+  @override
+  String get tabletopHandoffPass => 'Pass the phone';
+
+  @override
+  String get tabletopHandoffBody =>
+      'Tap the button when you are ready. The board stays hidden until then.';
+
+  @override
+  String get tabletopHandoffReady => 'I\'m ready';
+
+  @override
+  String get tabletopExtraTurn => '+1 turn';
+
+  @override
+  String get tabletopExtraTurnLabel => 'found a pair, plays again';
+
+  @override
+  String tabletopScoreLabel(String name, int score, int matches) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matches,
+      locale: localeName,
+      other: '$matches pairs',
+      one: '1 pair',
+    );
+    return '$name: $score points, $_temp0';
+  }
+
+  @override
+  String get tabletopTurnState => 'playing now';
 }

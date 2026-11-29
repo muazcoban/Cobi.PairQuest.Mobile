@@ -15,6 +15,19 @@ class GameConfig {
   /// too fast. A tap on the board ends the wait early.
   static const int mismatchHoldDuration = 1000;
   static const int cardShakeDuration = 300;
+
+  /// Local multiplayer: after a miss the board stays locked while the pair
+  /// shakes and turns back, so the turn passes on a closed board.
+  static const int turnPassDelay = cardShakeDuration + cardFlipDuration;
+
+  /// Face to face: how long the "your turn" banner shows; the board unlocks
+  /// when it ends.
+  static const int turnBannerDuration = 1200;
+
+  /// Face to face: open card faces turn 180 degrees toward the player whose
+  /// turn it is.
+  static const int faceTurnDuration = 400;
+
   static const int scorePopupDuration = 1000;
   static const int gameCompletionDelay = 1200; // Delay before showing completion popup
 

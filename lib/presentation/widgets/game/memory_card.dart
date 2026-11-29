@@ -12,6 +12,11 @@ class MemoryCard extends StatefulWidget {
   final bool isDisabled;
   final bool isHinted;
 
+  /// Face to face: how far the picture is turned, in full turns (0 faces
+  /// the bottom edge, 0.5 the top edge). Null keeps the picture fixed, as in
+  /// single player and when the phone is passed around.
+  final double? faceTurns;
+
   /// Place on the board, starting at 1; VoiceOver reads it instead of the ID.
   final int row;
   final int column;
@@ -24,6 +29,7 @@ class MemoryCard extends StatefulWidget {
     this.onTap,
     this.isDisabled = false,
     this.isHinted = false,
+    this.faceTurns,
   });
 
   @override
@@ -45,6 +51,9 @@ class _MemoryCardState extends State<MemoryCard>
 
   /// Reduce Motion is on: no 3D flip, bounce, shake or pulsing glow.
   bool _reduceMotion = false;
+
+  /// The turn the picture is drawn with; see [MemoryCard.faceTurns].
+  double? _faceTurns;
 
   @override
   void initState() {
@@ -104,6 +113,8 @@ class _MemoryCardState extends State<MemoryCard>
       }
     });
 
+    _faceTurns = widget.faceTurns;
+
     // Set initial state based on card state
     _updateAnimationState();
   }
@@ -121,6 +132,11 @@ class _MemoryCardState extends State<MemoryCard>
   @override
   void didUpdateWidget(MemoryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    // An open card turns its picture toward the new player. A closing card
+    // keeps it while it shakes and turns back; it picks up the current
+    // side the next time it opens, before the picture shows.
+    if (widget.card.state != CardState.hidden) _faceTurns = widget.faceTurns;
 
     if (widget.card.state != oldWidget.card.state) {
       _updateAnimationState();
@@ -308,13 +324,12 @@ class _MemoryCardState extends State<MemoryCard>
           // The emoji is the card's picture: sized to the card, not to the
           // Dynamic Type setting, so it never spills over the edges.
           final size = math.min(constraints.maxWidth, constraints.maxHeight) * 0.6;
-          return Center(
-            child: Text(
-              widget.card.imageAsset,
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(fontSize: size),
-            ),
+          final picture = Text(
+            widget.card.imageAsset,
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(fontSize: size),
           );
+          return Center(child: _orientPicture(picture));
         },
       ),
     );
@@ -325,6 +340,25 @@ class _MemoryCardState extends State<MemoryCard>
       alignment: Alignment.center,
       transform: Matrix4.identity()..rotateY(math.pi),
       child: face,
+    );
+  }
+
+  /// Face to face: turns the picture toward the player whose turn it is.
+  /// The card and its back are symmetric, so only the picture moves and the
+  /// board keeps its layout. With Reduce Motion the picture switches sides
+  /// without turning; RotatedBox also keeps the cross-fade free of
+  /// transforms.
+  Widget _orientPicture(Widget picture) {
+    final turns = _faceTurns;
+    if (turns == null) return picture;
+    if (_reduceMotion) {
+      return RotatedBox(quarterTurns: (turns * 4).round() % 4, child: picture);
+    }
+    return AnimatedRotation(
+      turns: turns,
+      duration: const Duration(milliseconds: GameConfig.faceTurnDuration),
+      curve: Curves.easeInOut,
+      child: picture,
     );
   }
 
