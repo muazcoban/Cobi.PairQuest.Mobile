@@ -4,6 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/moderation/name_filter.dart';
 
+/// How cards turn over. Android sends "less motion" whenever its animation
+/// scale is off, even when the player only turned it off to speed up the
+/// phone, so the player can choose here.
+enum CardMotion {
+  /// Follow the device: flip, or fade when it asks for less motion.
+  system,
+
+  /// Always flip.
+  flip,
+
+  /// Always fade.
+  fade,
+}
+
 /// Settings state
 class SettingsState {
   final Locale locale;
@@ -13,6 +27,7 @@ class SettingsState {
   final bool vibrationEnabled;
   final String cardTheme;
   final String playerName;
+  final CardMotion cardMotion;
 
   const SettingsState({
     this.locale = const Locale('tr'),
@@ -22,6 +37,7 @@ class SettingsState {
     this.vibrationEnabled = true,
     this.cardTheme = 'random',
     this.playerName = 'Player',
+    this.cardMotion = CardMotion.system,
   });
 
   SettingsState copyWith({
@@ -32,6 +48,7 @@ class SettingsState {
     bool? vibrationEnabled,
     String? cardTheme,
     String? playerName,
+    CardMotion? cardMotion,
   }) {
     return SettingsState(
       locale: locale ?? this.locale,
@@ -41,6 +58,7 @@ class SettingsState {
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
       cardTheme: cardTheme ?? this.cardTheme,
       playerName: playerName ?? this.playerName,
+      cardMotion: cardMotion ?? this.cardMotion,
     );
   }
 }
@@ -55,6 +73,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   static const _cardThemeKey = 'cardTheme';
   static const _playerNameKey = 'playerName';
   static const _lastRandomThemeKey = 'lastRandomTheme';
+  static const _cardMotionKey = 'cardMotion';
 
   SettingsNotifier() : super(const SettingsState()) {
     _loadSettings();
@@ -83,6 +102,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     final musicEnabled = prefs.getBool(_musicKey) ?? true;
     final vibrationEnabled = prefs.getBool(_vibrationKey) ?? true;
     final cardTheme = prefs.getString(_cardThemeKey) ?? 'random';
+    final storedMotion = prefs.getString(_cardMotionKey);
+    final cardMotion = CardMotion.values
+            .where((m) => m.name == storedMotion)
+            .firstOrNull ??
+        CardMotion.system;
     var playerName = prefs.getString(_playerNameKey);
     // 'Player' was the shared default before defaultPlayerName.
     if (playerName == null || playerName == 'Player') {
@@ -98,6 +122,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       vibrationEnabled: vibrationEnabled,
       cardTheme: cardTheme,
       playerName: playerName,
+      cardMotion: cardMotion,
     );
   }
 
@@ -129,6 +154,12 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_vibrationKey, enabled);
     state = state.copyWith(vibrationEnabled: enabled);
+  }
+
+  Future<void> setCardMotion(CardMotion motion) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_cardMotionKey, motion.name);
+    state = state.copyWith(cardMotion: motion);
   }
 
   Future<void> setCardTheme(String theme) async {

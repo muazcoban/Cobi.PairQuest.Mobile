@@ -229,4 +229,36 @@ void main() {
 
     container.read(gameProvider.notifier).endGame();
   });
+
+  // Google Play Families: ads that interrupt game play must be closable after
+  // five seconds for children; AdMob does not promise that for rewarded ads.
+  testWidgets('a child on Android gets no mid-game hint ad offer', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await openGame(
+      tester,
+      mode: 'classic',
+      signal: const StoreAgeSignal(ageLower: 9, ageUpper: 12),
+    );
+
+    expect(find.byTooltip('Free hint for watching an ad'), findsNothing);
+
+    container.read(gameProvider.notifier).endGame();
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a child on iOS still gets the hint ad offer', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await openGame(
+      tester,
+      mode: 'classic',
+      signal: const StoreAgeSignal(ageLower: 9, ageUpper: 12),
+    );
+
+    expect(find.byTooltip('Free hint for watching an ad'), findsOneWidget);
+
+    container.read(gameProvider.notifier).endGame();
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

@@ -61,7 +61,7 @@ class DailyRewardDialog extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        l10n.streakBonus(progress.currentStreak),
+                        l10n.streakBonus(progress.displayStreak),
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary(context),

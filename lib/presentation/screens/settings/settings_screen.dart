@@ -141,6 +141,29 @@ class SettingsScreen extends ConsumerWidget {
           _buildCardThemeTile(context, ref, settings.cardTheme, l10n),
           const SizedBox(height: 24),
 
+          // Card animation: Android's "animations off" also removed the flip
+          _buildSectionHeader(context, l10n.cardMotion),
+          for (final (motion, title, icon) in [
+            (CardMotion.system, l10n.cardMotionSystem, Icons.settings_suggest),
+            (CardMotion.flip, l10n.cardMotionFlip, Icons.flip),
+            (CardMotion.fade, l10n.cardMotionFade, Icons.gradient),
+          ])
+            ListTile(
+              leading: Icon(
+                icon,
+                color: settings.cardMotion == motion
+                    ? AppColors.primary
+                    : AppColors.textSecondaryLight,
+              ),
+              title: Text(title),
+              trailing: settings.cardMotion == motion
+                  ? Icon(Icons.check_circle, color: AppColors.primaryText(context))
+                  : null,
+              selected: settings.cardMotion == motion,
+              onTap: () => ref.read(settingsProvider.notifier).setCardMotion(motion),
+            ),
+          const SizedBox(height: 24),
+
           // Sound Section
           _buildSectionHeader(context, l10n.sound),
           SwitchListTile(

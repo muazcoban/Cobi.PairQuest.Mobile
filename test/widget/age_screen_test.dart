@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,17 +48,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Spins the wheel to [year]; row 0 is the "pick your year" prompt and
-  /// the years follow newest first.
+  /// Taps the decade of [year], then the year itself.
   Future<void> pickYear(WidgetTester tester, int year) async {
-    final picker = tester.widget<CupertinoPicker>(find.byType(CupertinoPicker));
-    picker.scrollController!.jumpToItem(1 + now.year - year);
+    final decade = year - year % 10;
+    await tester.tap(find.text('$decade – ${decade + 9}'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('$year'));
     await tester.pumpAndSettle();
   }
 
   testWidgets('nothing is preselected and the screen cannot be skipped', (tester) async {
     await openAgeScreen(tester);
-    expect(find.text('Pick your year'), findsOneWidget, reason: 'the wheel starts on the prompt');
+    expect(find.text('Which years were you born between?'), findsOneWidget,
+        reason: 'it starts on the decades, none chosen');
+    expect(find.text('2020 – 2029'), findsOneWidget);
+    expect(find.text('1920 – 1929'), findsOneWidget, reason: 'the oldest allowed decade is offered too');
 
     final button = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Continue'));
     expect(button.onPressed, isNull, reason: 'no default year');
@@ -105,15 +108,24 @@ void main() {
     expect(restarted.read(ageGroupProvider), AgeGroup.child);
   });
 
-  testWidgets('spinning back to the prompt row disables Continue again', (tester) async {
+  testWidgets('changing the decade clears the year and disables Continue', (tester) async {
     await openAgeScreen(tester);
     await pickYear(tester, 2001);
     expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Continue')).onPressed,
         isNotNull);
 
-    tester.widget<CupertinoPicker>(find.byType(CupertinoPicker)).scrollController!.jumpToItem(0);
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Continue')).onPressed,
         isNull);
+  });
+
+  testWidgets('a decade shows only years that can be picked', (tester) async {
+    await openAgeScreen(tester);
+    await tester.tap(find.text('2020 – 2029'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2026'), findsOneWidget);
+    expect(find.text('2027'), findsNothing, reason: 'no birth years in the future');
   });
 }

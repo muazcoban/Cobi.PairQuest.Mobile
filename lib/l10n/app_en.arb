@@ -414,5 +414,14 @@
   "shopBuyForGems": "Buy · {amount} gems",
   "shopGemConfirmTitle": "Buy with gems?",
   "shopGemConfirmBody": "This spends {amount} gems on {item} ×{count}.",
-  "shopPurchased": "{item} ×{count} bought"
+  "shopPurchased": "{item} ×{count} bought",
+  "cardMotion": "Card animation",
+  "cardMotionSystem": "Follow the device",
+  "cardMotionFlip": "Flip the cards",
+  "cardMotionFade": "Fade",
+  "shopUndo": "Undo",
+  "shopUndone": "Purchase undone",
+  "shopUndoFailed": "Can't undo: some were already used",
+  "ageScreenPickDecade": "Which years were you born between?",
+  "ageScreenChangeDecade": "Change"
 }

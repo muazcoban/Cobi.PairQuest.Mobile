@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/ad_config.dart';
 import '../../core/services/ads/ad_service.dart';
+import '../../core/services/age_gate.dart';
 import '../../core/services/audio_service.dart';
 import 'age_provider.dart';
 
@@ -218,3 +219,15 @@ final rewardedAdReadyProvider = Provider<bool>((ref) {
 final rewardedOfferProvider = Provider<bool>(
   (ref) => ref.watch(adOffersAllowedProvider) && ref.watch(rewardedAdReadyProvider),
 );
+
+/// Whether a rewarded offer may show in the middle of a game (the extra hint
+/// in the power-up bar). Google Play's Families policy asks that ads which
+/// interrupt game play, rewarded ads included, can be closed after five
+/// seconds when the player may be a child. AdMob does not promise that for
+/// rewarded ads, so on Android a child gets no mid-game offer; offers after
+/// a game (double coins, continue) and on the home screen stay.
+final midGameRewardedOfferProvider = Provider<bool>((ref) {
+  if (!ref.watch(rewardedOfferProvider)) return false;
+  final child = ref.watch(effectiveAgeGroupProvider) == AgeGroup.child;
+  return !(child && defaultTargetPlatform == TargetPlatform.android);
+});

@@ -2365,6 +2365,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{item} ×{count} alındı'**
   String shopPurchased(Object count, Object item);
+
+  /// No description provided for @cardMotion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart animasyonu'**
+  String get cardMotion;
+
+  /// No description provided for @cardMotionSystem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ayarına uy'**
+  String get cardMotionSystem;
+
+  /// No description provided for @cardMotionFlip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartlar dönsün'**
+  String get cardMotionFlip;
+
+  /// No description provided for @cardMotionFade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yumuşak geçiş'**
+  String get cardMotionFade;
+
+  /// No description provided for @shopUndo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get shopUndo;
+
+  /// No description provided for @shopUndone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alma geri alındı'**
+  String get shopUndone;
+
+  /// No description provided for @shopUndoFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri alınamadı: bir kısmı kullanılmış'**
+  String get shopUndoFailed;
+
+  /// No description provided for @ageScreenPickDecade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi yıllar arasında doğdun?'**
+  String get ageScreenPickDecade;
+
+  /// No description provided for @ageScreenChangeDecade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get ageScreenChangeDecade;
 }
 
 class _AppLocalizationsDelegate

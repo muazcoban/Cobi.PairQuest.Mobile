@@ -113,12 +113,16 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
         ? game.endTime!.difference(game.startTime!).inSeconds
         : 0;
 
-    // Award coins for game completion
+    // Award coins for game completion. Read the level's record first:
+    // a level that was already won pays less (CoinRewards.forLevelWin).
+    final before = ref.read(progressProvider).getLevelProgress(game.level);
     _lastCoinsEarned = await ref.read(walletProvider.notifier).awardGameCompletion(
       level: game.level,
       stars: stars,
       isPerfect: game.isPerfectGame,
       maxCombo: game.maxCombo,
+      wonBefore: (before?.timesCompleted ?? 0) > 0,
+      previousStars: before?.stars ?? 0,
     );
 
     // Save level progress

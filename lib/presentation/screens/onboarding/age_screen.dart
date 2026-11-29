@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +10,13 @@ import '../../providers/age_provider.dart';
 /// One-time neutral age screen, shown before the home screen is used.
 ///
 /// Neutral in the FTC sense: it asks for the birth year without hinting at
-/// which years unlock what, starts on an empty "pick your year" row so no
-/// year is preselected, and cannot be skipped or answered again. Players
-/// under 13 get the game without accounts or online features.
+/// which years unlock what, preselects neither a decade nor a year, and
+/// cannot be skipped or answered again. Players under 13 get the game
+/// without accounts or online features.
+///
+/// The year is picked in two taps, decade first: the wheel it replaces
+/// started at the current year, so an adult had to spin through some 35
+/// rows to reach their year.
 class AgeScreen extends ConsumerStatefulWidget {
   const AgeScreen({super.key, this.now});
 
@@ -25,10 +28,10 @@ class AgeScreen extends ConsumerStatefulWidget {
 }
 
 class _AgeScreenState extends ConsumerState<AgeScreen> {
-  /// Row height of the year wheel; 44 pt is the HIG touch target.
-  static const double itemExtent = 44;
+  /// Height of a decade or year button; HIG asks for at least 44 pt.
+  static const double _buttonHeight = 48;
 
-  final _wheel = FixedExtentScrollController();
+  int? _decade;
   int? _selected;
   bool _saving = false;
 
@@ -38,11 +41,8 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
     for (var y = _now.year; y >= AgeGate.firstYear(_now); y--) y,
   ];
 
-  @override
-  void dispose() {
-    _wheel.dispose();
-    super.dispose();
-  }
+  /// Decades that hold at least one allowed year, newest first.
+  late final List<int> _decades = {for (final y in _years) y - y % 10}.toList();
 
   Future<void> _continue() async {
     final selected = _selected;
@@ -112,7 +112,7 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
                               ),
                             ),
                             const SizedBox(height: 24),
-                            _yearWheel(l10n),
+                            _yearPicker(l10n),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -148,19 +148,16 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
     );
   }
 
-  /// A wheel like the iOS date picker. Row 0 is an empty "pick your year"
-  /// prompt, so nothing counts as chosen until the player scrolls.
-  Widget _yearWheel(AppLocalizations l10n) {
-    // Rows have a fixed height; very large text is capped so it still fits.
+  /// Decade first, then the year inside it. Nothing is chosen until the
+  /// player taps a year; "Change" goes back to the decades.
+  Widget _yearPicker(AppLocalizations l10n) {
+    // Buttons have a fixed height; very large text is capped so it fits.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
-    TextStyle rowStyle(bool prompt) => TextStyle(
-          fontSize: prompt ? 18 : 22,
-          fontWeight: prompt ? FontWeight.w500 : FontWeight.w600,
-          color: prompt ? AppColors.textSecondaryLight : AppColors.textPrimaryLight,
-        );
+    final decade = _decade;
 
     return Container(
-      height: itemExtent * 5,
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -172,32 +169,163 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
           ),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: scaler),
-        child: CupertinoPicker(
-          scrollController: _wheel,
-          itemExtent: itemExtent,
-          magnification: 1.15,
-          useMagnifier: true,
-          squeeze: 1.1,
-          selectionOverlay: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          onSelectedItemChanged: (index) {
-            HapticFeedback.selectionClick();
-            setState(() => _selected = index == 0 ? null : _years[index - 1]);
-          },
-          children: [
-            Center(child: Text(l10n.ageScreenPickYear, style: rowStyle(true))),
-            for (final year in _years) Center(child: Text('$year', style: rowStyle(false))),
-          ],
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: decade == null ? _decadeStep(l10n) : _yearStep(l10n, decade),
         ),
       ),
     );
   }
+
+  Widget _decadeStep(AppLocalizations l10n) {
+    return Column(
+      key: const ValueKey('decades'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _prompt(l10n.ageScreenPickDecade),
+        const SizedBox(height: 8),
+        _buttonGrid(columns: 3, [
+          for (final d in _decades)
+            _Choice(
+              label: _decadeLabel(d),
+              selected: false,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _decade = d;
+                  _selected = null;
+                });
+              },
+            ),
+        ]),
+      ],
+    );
+  }
+
+  Widget _yearStep(AppLocalizations l10n, int decade) {
+    // Oldest first inside a decade reads like a calendar.
+    final years = _years.where((y) => y - y % 10 == decade).toList().reversed;
+    return Column(
+      key: ValueKey('years$decade'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _decadeLabel(decade),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimaryLight,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() {
+                _decade = null;
+                _selected = null;
+              }),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(44, 44),
+              ),
+              child: Text(l10n.ageScreenChangeDecade),
+            ),
+          ],
+        ),
+        _prompt(l10n.ageScreenPickYear),
+        const SizedBox(height: 8),
+        // Four a row keeps the ten years to three rows, so "Continue" stays
+        // on screen on a 768 pt tall phone.
+        _buttonGrid(columns: 4, [
+          for (final y in years)
+            _Choice(
+              label: '$y',
+              selected: _selected == y,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() => _selected = y);
+              },
+            ),
+        ]),
+      ],
+    );
+  }
+
+  /// "1990 – 1999": digits read the same in every language.
+  String _decadeLabel(int decade) => '$decade – ${decade + 9}';
+
+  Widget _prompt(String text) => Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textSecondaryLight,
+        ),
+      );
+
+  /// [columns] buttons a row.
+  Widget _buttonGrid(List<_Choice> choices, {required int columns}) {
+    const spacing = 8.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - (columns - 1) * spacing) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final c in choices)
+              SizedBox(
+                width: width,
+                height: _buttonHeight,
+                child: Semantics(
+                  button: true,
+                  selected: c.selected,
+                  child: Material(
+                    color: c.selected ? AppColors.primary : AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: c.onTap,
+                      // "2020 – 2029" is wider than a third of a small
+                      // phone: shrink the label rather than cut it.
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              c.label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: c.selected ? Colors.white : AppColors.textPrimaryLight,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Choice {
+  const _Choice({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 }

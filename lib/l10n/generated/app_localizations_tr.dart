@@ -1226,4 +1226,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String shopPurchased(Object count, Object item) {
     return '$item ×$count alındı';
   }
+
+  @override
+  String get cardMotion => 'Kart animasyonu';
+
+  @override
+  String get cardMotionSystem => 'Cihaz ayarına uy';
+
+  @override
+  String get cardMotionFlip => 'Kartlar dönsün';
+
+  @override
+  String get cardMotionFade => 'Yumuşak geçiş';
+
+  @override
+  String get shopUndo => 'Geri al';
+
+  @override
+  String get shopUndone => 'Satın alma geri alındı';
+
+  @override
+  String get shopUndoFailed => 'Geri alınamadı: bir kısmı kullanılmış';
+
+  @override
+  String get ageScreenPickDecade => 'Hangi yıllar arasında doğdun?';
+
+  @override
+  String get ageScreenChangeDecade => 'Değiştir';
 }
