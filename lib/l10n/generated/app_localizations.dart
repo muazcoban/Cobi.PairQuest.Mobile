@@ -2419,6 +2419,96 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Değiştir'**
   String get ageScreenChangeDecade;
+
+  /// No description provided for @tabletopSeatingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturma düzeni'**
+  String get tabletopSeatingTitle;
+
+  /// No description provided for @tabletopSeatingFaceToFace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşılıklı'**
+  String get tabletopSeatingFaceToFace;
+
+  /// No description provided for @tabletopSeatingFaceToFaceHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu masaya koyun. 1. oyuncu alt kenarda, 2. oyuncu üst kenarda oturur.'**
+  String get tabletopSeatingFaceToFaceHint;
+
+  /// No description provided for @tabletopSeatingPass.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elden ele'**
+  String get tabletopSeatingPass;
+
+  /// No description provided for @tabletopSeatingPassHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırası gelen telefonu eline alır.'**
+  String get tabletopSeatingPassHint;
+
+  /// No description provided for @tabletopSeatingGroupNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'3 ve 4 oyuncuda telefon elden ele dolaşır.'**
+  String get tabletopSeatingGroupNote;
+
+  /// Banner on the edge of the player whose turn starts, local face-to-face game
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra sende'**
+  String get tabletopTurnBanner;
+
+  /// Turn change: banner label for VoiceOver and title of the pass-the-phone screen
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, sıra sende'**
+  String tabletopTurnFor(String name);
+
+  /// No description provided for @tabletopHandoffPass.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu ver'**
+  String get tabletopHandoffPass;
+
+  /// No description provided for @tabletopHandoffBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır olunca düğmeye dokun. Tahta o zamana kadar kapalı kalır.'**
+  String get tabletopHandoffBody;
+
+  /// No description provided for @tabletopHandoffReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırım'**
+  String get tabletopHandoffReady;
+
+  /// Chip next to the score of a player who found a pair and plays again
+  ///
+  /// In tr, this message translates to:
+  /// **'+1 sıra'**
+  String get tabletopExtraTurn;
+
+  /// VoiceOver text of the +1 turn chip, appended to the score label
+  ///
+  /// In tr, this message translates to:
+  /// **'eşleşme buldu, bir sıra daha oynar'**
+  String get tabletopExtraTurnLabel;
+
+  /// VoiceOver label of a player score card in local multiplayer
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: {score} puan, {matches} eşleşme'**
+  String tabletopScoreLabel(String name, int score, int matches);
+
+  /// VoiceOver text appended to the score label of the player whose turn it is
+  ///
+  /// In tr, this message translates to:
+  /// **'sıra bu oyuncuda'**
+  String get tabletopTurnState;
 }
 
 class _AppLocalizationsDelegate

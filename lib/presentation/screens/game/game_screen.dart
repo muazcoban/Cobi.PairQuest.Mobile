@@ -29,9 +29,9 @@ import '../../widgets/dialogs/multiplayer_result_dialog.dart';
 import '../../widgets/game/combo_popup.dart';
 import '../../widgets/game/game_board.dart';
 import '../../widgets/game/game_header.dart';
+import '../../widgets/game/local_turn_widgets.dart';
 import '../../widgets/game/multiplayer_header.dart';
 import '../../widgets/game/power_up_bar.dart';
-import '../../widgets/game/turn_indicator.dart';
 
 /// Main game screen
 class GameScreen extends ConsumerStatefulWidget {
@@ -262,11 +262,13 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     final game = gameState.currentGame;
     final isPreview = game?.state == GameState.preview;
     final isMultiplayer = game?.isMultiplayer ?? false;
+    final isTabletop = gameState.isTabletop;
 
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     ref.listen<GameStateData>(gameProvider, (previous, next) {
       _announceCardChanges(previous?.currentGame, next.currentGame);
+      _announceTurnChange(previous?.currentGame, next.currentGame);
 
       // Check for combo changes (single player only)
       if (!isMultiplayer) {
@@ -338,12 +340,15 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           children: [
             Column(
               children: [
-                // Use different header for multiplayer
-                if (isMultiplayer)
+                // Use different header for multiplayer. Face to face,
+                // player 2's score runs along the top edge, upside down.
+                if (isTabletop)
+                  _buildTabletopBar(game!, playerIndex: 1)
+                else if (isMultiplayer)
                   const MultiplayerHeader()
                 else
                   const GameHeader(),
-                _buildControls(game),
+                if (!isTabletop) _buildControls(game),
 
                 // Power-up bar (single player only)
                 if (!isMultiplayer && game?.state == GameState.inProgress)
@@ -352,12 +357,15 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                   ),
 
                 Expanded(
-                  child: gameState.isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : game == null && gameState.error != null
-                          ? _buildStartError()
-                          : const GameBoard(),
+                  child: _buildBoardArea(gameState, isTabletop: isTabletop),
                 ),
+
+                // Face to face, the controls sit on player 1's side, next
+                // to the phone's owner, above player 1's score.
+                if (isTabletop) ...[
+                  _buildControls(game),
+                  _buildTabletopBar(game!, playerIndex: 0),
+                ],
               ],
             ),
 
@@ -380,10 +388,6 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
             // Magnet active indicator
             if (ref.watch(isMagnetActiveProvider))
               const _MagnetActiveOverlay(),
-
-            // Turn transition indicator (multiplayer only)
-            if (isMultiplayer && gameState.showTurnTransition)
-              const TurnIndicator(),
 
             // Combo popup (single player only)
             if (!isMultiplayer && _currentCombo != null && _currentCombo! >= 2)
@@ -450,6 +454,88 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
       View.of(context),
       message,
       Directionality.of(context),
+    );
+  }
+
+  /// Local multiplayer: VoiceOver says whose turn starts. The banner may be
+  /// drawn upside down and the hand-off screen replaces the board, so the
+  /// change is announced instead of left to be found.
+  void _announceTurnChange(Game? previous, Game? next) {
+    if (previous == null || next == null || previous.id != next.id) return;
+    if (!next.isMultiplayer) return;
+    if (previous.currentPlayerIndex == next.currentPlayerIndex) return;
+    if (!MediaQuery.accessibleNavigationOf(context)) return;
+    final player = next.currentPlayer;
+    if (player == null) return;
+
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      AppLocalizations.of(context)!.tabletopTurnFor(player.name),
+      Directionality.of(context),
+    );
+  }
+
+  /// Face to face: player 1 (index 0) along the bottom edge, player 2
+  /// (index 1) along the top edge.
+  Widget _buildTabletopBar(Game game, {required int playerIndex}) {
+    final isCurrentTurn = game.currentPlayerIndex == playerIndex;
+    return TabletopScoreBar(
+      player: game.players![playerIndex],
+      isCurrentTurn: isCurrentTurn,
+      hasExtraTurn: isCurrentTurn && game.extraTurnAwarded,
+      atTop: playerIndex == 1,
+    );
+  }
+
+  /// The board, plus what covers it while a local turn passes: the banner on
+  /// the new player's edge (face to face) or the hand-off screen (pass the
+  /// phone). The board stays the first child of the stack, so its cards keep
+  /// their state while the overlays come and go.
+  Widget _buildBoardArea(GameStateData gameState, {required bool isTabletop}) {
+    final game = gameState.currentGame;
+    Widget board = gameState.isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : game == null && gameState.error != null
+            ? _buildStartError()
+            : const GameBoard();
+
+    final player = game?.currentPlayer;
+    if (gameState.isLoading || game == null || player == null) return board;
+
+    if (isTabletop) {
+      // The board sits between the two score bars; the bottom bar keeps
+      // clear of the home indicator, so the board does not pad for it.
+      board = MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: board,
+      );
+    }
+
+    final bannerAtTop = isTabletop && game.currentPlayerIndex == 1;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        board,
+        Align(
+          alignment: bannerAtTop ? Alignment.topCenter : Alignment.bottomCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: isTabletop && gameState.showTurnTransition
+                ? TurnBanner(
+                    key: ValueKey(game.currentPlayerIndex),
+                    player: player,
+                    upsideDown: bannerAtTop,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        if (gameState.awaitingHandoff)
+          HandoffScreen(
+            player: player,
+            onReady: ref.read(gameProvider.notifier).confirmHandoff,
+          ),
+      ],
     );
   }
 

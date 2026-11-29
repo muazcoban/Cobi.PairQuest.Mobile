@@ -8,6 +8,7 @@ import '../../core/services/haptic_service.dart';
 import '../../core/utils/card_shuffle.dart';
 import '../../domain/entities/card.dart';
 import '../../domain/entities/game.dart';
+import '../../domain/entities/local_seating.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/power_up.dart';
 import 'power_up_provider.dart';
@@ -21,7 +22,7 @@ class GameStateData {
   final bool isLoading;
   final String? error;
   final double previewProgress; // 0.0 to 1.0 for countdown animation
-  final bool showTurnTransition; // Show turn change overlay
+  final bool showTurnTransition; // Face to face: "your turn" banner is up
   final Set<String> hintedCardIds; // Cards highlighted by hint power-up
   final bool magnetActive; // Magnet power-up active for next selection
   final bool timerFrozen; // Timer is frozen by freeze power-up
@@ -30,6 +31,19 @@ class GameStateData {
 
   /// A mismatched pair is face up; a tap on the board turns it back early.
   final bool isShowingMismatch;
+
+  /// Local multiplayer: how the players share the phone. Kept here and not
+  /// on [Game] so the freezed entity and its JSON stay unchanged.
+  final LocalSeating seating;
+
+  /// Local multiplayer: the turn is passing (pair closing, banner or
+  /// hand-off screen). No card can be opened, so a player who just got the
+  /// phone cannot open one by accident.
+  final bool isTurnLocked;
+
+  /// Pass the phone: the hand-off screen covers the board until the next
+  /// player taps "ready" ([GameNotifier.confirmHandoff]).
+  final bool awaitingHandoff;
 
   const GameStateData({
     this.currentGame,
@@ -45,7 +59,20 @@ class GameStateData {
     this.isShuffling = false,
     this.powerUpsUsedCount = 0,
     this.isShowingMismatch = false,
+    this.seating = LocalSeating.passAndPlay,
+    this.isTurnLocked = false,
+    this.awaitingHandoff = false,
   });
+
+  /// Two local players face to face: the layout, the card faces and the
+  /// turn banner follow the player whose turn it is.
+  bool get isTabletop {
+    final game = currentGame;
+    return seating == LocalSeating.tabletop &&
+        game != null &&
+        game.isMultiplayer &&
+        game.playerCount == 2;
+  }
 
   GameStateData copyWith({
     Game? currentGame,
@@ -61,6 +88,9 @@ class GameStateData {
     bool? isShuffling,
     int? powerUpsUsedCount,
     bool? isShowingMismatch,
+    LocalSeating? seating,
+    bool? isTurnLocked,
+    bool? awaitingHandoff,
   }) {
     return GameStateData(
       currentGame: currentGame ?? this.currentGame,
@@ -76,6 +106,9 @@ class GameStateData {
       isShuffling: isShuffling ?? this.isShuffling,
       powerUpsUsedCount: powerUpsUsedCount ?? this.powerUpsUsedCount,
       isShowingMismatch: isShowingMismatch ?? this.isShowingMismatch,
+      seating: seating ?? this.seating,
+      isTurnLocked: isTurnLocked ?? this.isTurnLocked,
+      awaitingHandoff: awaitingHandoff ?? this.awaitingHandoff,
     );
   }
 }
@@ -88,6 +121,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
   Timer? _peekTimer;
   Timer? _freezeTimer;
   Timer? _hintTimer;
+  Timer? _turnTimer; // Local multiplayer: next step of a passing turn
   final AudioService _audioService;
   final HapticService _hapticService;
   final SettingsState _settings;
@@ -124,6 +158,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
     _stopTimer();
     _stopPreviewTimer();
     _stopAllPowerUpTimers();
+    _stopTurnTimer();
     _ref.read(gamePowerUpUsageProvider.notifier).resetForNewGame();
     state = const GameStateData(isLoading: true);
   }
@@ -195,11 +230,13 @@ class GameNotifier extends StateNotifier<GameStateData> {
     }
   }
 
-  /// Starts a new multiplayer game
+  /// Starts a new multiplayer game. [seating] applies to two players only;
+  /// 3 and 4 players always pass the phone.
   Future<void> startMultiplayerGame({
     required int level,
     required List<String> playerNames,
     String theme = 'animals',
+    LocalSeating seating = LocalSeating.passAndPlay,
   }) async {
     _resetForNewGame();
 
@@ -255,6 +292,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
         isLoading: false,
         previewProgress: 1.0,
         showTurnTransition: false,
+        seating: players.length == 2 ? seating : LocalSeating.passAndPlay,
       );
 
       // Start background music if enabled
@@ -415,7 +453,9 @@ class GameNotifier extends StateNotifier<GameStateData> {
 
   /// Selects a card
   Future<void> selectCard(String cardId) async {
-    if (state.isProcessing || state.currentGame == null) return;
+    if (state.isProcessing || state.isTurnLocked || state.currentGame == null) {
+      return;
+    }
 
     final game = state.currentGame!;
     if (!game.isPlayable) return;
@@ -602,7 +642,9 @@ class GameNotifier extends StateNotifier<GameStateData> {
       _hapticService.cardMismatch();
 
       if (isMultiplayer) {
-        // Update current player's stats and switch turn
+        // Count the miss for the player who made it. The turn passes only
+        // once the pair has closed (_passTurn); until then the board is
+        // locked, so nobody opens a card while the phone changes hands.
         final updatedPlayers = _updateCurrentPlayerStats(
           game,
           movesAdd: 1,
@@ -610,27 +652,24 @@ class GameNotifier extends StateNotifier<GameStateData> {
           resetCombo: true,
         );
 
-        final nextPlayerIndex = (game.currentPlayerIndex + 1) % game.playerCount;
-
         state = state.copyWith(
           currentGame: game.copyWith(
             cards: updatedCards,
             players: updatedPlayers,
-            currentPlayerIndex: nextPlayerIndex,
             extraTurnAwarded: false,
           ),
           selectedCards: [],
           isProcessing: false,
           isShowingMismatch: false,
-          showTurnTransition: true,
+          isTurnLocked: true,
         );
 
-        // Hide turn transition after delay
-        Future.delayed(const Duration(milliseconds: 1500), () {
-          if (mounted) {
-            state = state.copyWith(showTurnTransition: false);
-          }
-        });
+        final gameId = game.id;
+        _stopTurnTimer();
+        _turnTimer = Timer(
+          const Duration(milliseconds: GameConfig.turnPassDelay),
+          () => _passTurn(gameId),
+        );
       } else {
         state = state.copyWith(
           currentGame: game.copyWith(
@@ -673,6 +712,51 @@ class GameNotifier extends StateNotifier<GameStateData> {
   void skipMismatchHold() {
     final hold = _mismatchHold;
     if (hold != null && !hold.isCompleted) hold.complete();
+  }
+
+  /// Local multiplayer: the missed pair has closed, so the turn goes to the
+  /// next player. One short sound and one haptic mark the change (HIG
+  /// Playing haptics: a single, short haptic for a meaningful event). Face
+  /// to face, the banner shows on the new player's edge and the board
+  /// unlocks when it ends. Passing the phone, the hand-off screen stays
+  /// until the next player is ready.
+  void _passTurn(String gameId) {
+    _turnTimer = null;
+    final game = state.currentGame;
+    if (!mounted || game == null || game.id != gameId) return;
+
+    final nextPlayerIndex = (game.currentPlayerIndex + 1) % game.playerCount;
+    // No sound asset of its own: the short tap sound is the turn cue.
+    _audioService.playSound(SoundEffect.buttonTap);
+    _hapticService.trigger(HapticType.medium);
+
+    final tabletop = state.isTabletop;
+    state = state.copyWith(
+      currentGame: game.copyWith(currentPlayerIndex: nextPlayerIndex),
+      showTurnTransition: tabletop,
+      awaitingHandoff: !tabletop,
+    );
+    if (!tabletop) return;
+
+    _turnTimer = Timer(
+      const Duration(milliseconds: GameConfig.turnBannerDuration),
+      () {
+        _turnTimer = null;
+        if (!mounted || state.currentGame?.id != gameId) return;
+        state = state.copyWith(showTurnTransition: false, isTurnLocked: false);
+      },
+    );
+  }
+
+  /// Pass the phone: the next player has the phone and tapped "ready".
+  void confirmHandoff() {
+    if (!state.awaitingHandoff) return;
+    state = state.copyWith(awaitingHandoff: false, isTurnLocked: false);
+  }
+
+  void _stopTurnTimer() {
+    _turnTimer?.cancel();
+    _turnTimer = null;
   }
 
   /// Updates the current player's stats in multiplayer mode
@@ -786,16 +870,19 @@ class GameNotifier extends StateNotifier<GameStateData> {
   Future<void> resetGame() async {
     final game = state.currentGame;
     if (game == null) return;
+    // Read before startMultiplayerGame resets the state.
+    final seating = state.seating;
 
     _stopTimer();
     _stopAllPowerUpTimers();
 
     if (game.isMultiplayer && game.players != null) {
-      // Reset multiplayer game with same players
+      // Reset multiplayer game with same players and seating
       await startMultiplayerGame(
         level: game.level,
         playerNames: game.players!.map((p) => p.name).toList(),
         theme: game.theme,
+        seating: seating,
       );
     } else {
       await startGame(
@@ -811,6 +898,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
     _stopTimer();
     _stopPreviewTimer();
     _stopAllPowerUpTimers();
+    _stopTurnTimer();
     _audioService.stopBackgroundMusic();
     state = const GameStateData();
   }
@@ -1180,6 +1268,7 @@ class GameNotifier extends StateNotifier<GameStateData> {
     _stopTimer();
     _stopPreviewTimer();
     _stopAllPowerUpTimers();
+    _stopTurnTimer();
     skipMismatchHold(); // releases the waiting check and cancels its timer
     super.dispose();
   }

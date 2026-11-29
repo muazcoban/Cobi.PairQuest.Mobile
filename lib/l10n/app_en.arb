@@ -423,5 +423,20 @@
   "shopUndone": "Purchase undone",
   "shopUndoFailed": "Can't undo: some were already used",
   "ageScreenPickDecade": "Which years were you born between?",
-  "ageScreenChangeDecade": "Change"
+  "ageScreenChangeDecade": "Change",
+  "tabletopSeatingTitle": "Seating",
+  "tabletopSeatingFaceToFace": "Face to face",
+  "tabletopSeatingFaceToFaceHint": "Put the phone on the table. Player 1 sits at the bottom edge, player 2 at the top edge.",
+  "tabletopSeatingPass": "Pass the phone",
+  "tabletopSeatingPassHint": "Whoever has the turn holds the phone.",
+  "tabletopSeatingGroupNote": "With 3 or 4 players, the phone is passed around.",
+  "tabletopTurnBanner": "Your turn",
+  "tabletopTurnFor": "{name}, your turn",
+  "tabletopHandoffPass": "Pass the phone",
+  "tabletopHandoffBody": "Tap the button when you are ready. The board stays hidden until then.",
+  "tabletopHandoffReady": "I'm ready",
+  "tabletopExtraTurn": "+1 turn",
+  "tabletopExtraTurnLabel": "found a pair, plays again",
+  "tabletopScoreLabel": "{name}: {score} points, {matches, plural, =1{1 pair} other{{matches} pairs}}",
+  "tabletopTurnState": "playing now"
 }
