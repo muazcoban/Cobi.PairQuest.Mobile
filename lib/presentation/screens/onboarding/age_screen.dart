@@ -187,7 +187,7 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
       children: [
         _prompt(l10n.ageScreenPickDecade),
         const SizedBox(height: 8),
-        _buttonGrid([
+        _buttonGrid(columns: 3, [
           for (final d in _decades)
             _Choice(
               label: _decadeLabel(d),
@@ -239,7 +239,9 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
         ),
         _prompt(l10n.ageScreenPickYear),
         const SizedBox(height: 8),
-        _buttonGrid([
+        // Four a row keeps the ten years to three rows, so "Continue" stays
+        // on screen on a 768 pt tall phone.
+        _buttonGrid(columns: 4, [
           for (final y in years)
             _Choice(
               label: '$y',
@@ -267,12 +269,12 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
         ),
       );
 
-  /// Three buttons a row.
-  Widget _buttonGrid(List<_Choice> choices) {
+  /// [columns] buttons a row.
+  Widget _buttonGrid(List<_Choice> choices, {required int columns}) {
     const spacing = 8.0;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = (constraints.maxWidth - 2 * spacing) / 3;
+        final width = (constraints.maxWidth - (columns - 1) * spacing) / columns;
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
@@ -290,14 +292,22 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: c.onTap,
-                      child: Center(
-                        child: Text(
-                          c.label,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: c.selected ? Colors.white : AppColors.textPrimaryLight,
+                      // "2020 – 2029" is wider than a third of a small
+                      // phone: shrink the label rather than cut it.
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              c.label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: c.selected ? Colors.white : AppColors.textPrimaryLight,
+                              ),
+                            ),
                           ),
                         ),
                       ),
