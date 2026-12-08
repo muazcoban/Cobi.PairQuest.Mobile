@@ -26,6 +26,16 @@ in use by another app, so both stores use "Memory Card Game". The in-app subtitl
 
 **Promotional text** [170]: PairQuest is now Memoko. Same game, new name. Challenge real players in online memory duels and climb the ranked leagues from Bronze to Master. (143)
 
+**What's New in 2.4.2**:
+
+Two-player games now feel like a real duel.
+• Face to face: put the phone on the table; open cards turn toward the player on turn
+• Online: cards flip, the opponent's cards open one by one, and a sound and vibration tell you it's your turn
+• Smoother card flips; pick a style in Settings > Card animation
+• The shop asks before you buy; undo a purchase within seconds
+• Coin rewards rebalanced: first wins pay in full, replays pay less
+• Cleaner first launch, easier birth year question
+
 **What's New in 2.4.1**:
 
 Fixes for online play.
@@ -97,6 +107,16 @@ ASCII yazımlar (`hafiza`, `eslestirme`) bilerek var: Türkiye mağazası "hafiz
 yok: ilk ikisi flört uygulamalarına gidiyor, üçüncüsü 9+ bir oyunda App Review 2.3.8'e takılabilir.
 
 **Promosyon metni** [170]: PairQuest artık Memoko! Oyun aynı, adı yeni. Online hafıza düellolarında gerçek oyunculara meydan oku, Bronz'dan Usta'ya liglerde yüksel. (137)
+
+**Yenilikler (2.4.2)**:
+
+İki kişilik oyunlar artık gerçek bir düello gibi.
+• Karşılıklı mod: telefonu masaya koyun, açık kartlar sırası gelen oyuncuya döner
+• Online: kartlar dönüyor, rakibin kartları tek tek açılıyor, sıranı ses ve titreşim haber veriyor
+• Kartlar daha yumuşak dönüyor; Ayarlar > Kart animasyonu'ndan seçebilirsin
+• Mağaza satın almadan önce soruyor; yanlış alımı geri alabilirsin
+• Jeton ödülleri dengelendi: ilk galibiyet tam ödül, tekrarlar daha az
+• Daha sade ilk açılış, daha kolay doğum yılı seçimi
 
 **Yenilikler (2.4.1)**:
 
