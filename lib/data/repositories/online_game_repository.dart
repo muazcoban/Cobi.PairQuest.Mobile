@@ -172,6 +172,9 @@ class OnlineGameRepository {
           'extraTurnAwarded': extraTurnAwarded,
           'status': newStatus.name,
           'lastActivityAt': FieldValue.serverTimestamp(),
+          // The move shows both cards now; the opponent must not keep the
+          // first one as still pending.
+          PendingCard.field: FieldValue.delete(),
           if (winnerId != null) 'winnerId': winnerId,
           if (isCompleted) 'completedAt': FieldValue.serverTimestamp(),
           if (isCompleted) 'statsPending': _statsPending(updatedPlayers),
@@ -180,6 +183,18 @@ class OnlineGameRepository {
     } catch (e) {
       debugPrint('Error submitting move: $e');
       rethrow;
+    }
+  }
+
+  /// Shows the opponent the first card [card] of the current turn before
+  /// the move exists. Writes only `pendingCard`, which is what the rules
+  /// allow, and only the player on turn may write it. A failure is logged
+  /// and ignored: the move still shows both cards when it is submitted.
+  Future<void> setPendingCard(String gameId, PendingCard card) async {
+    try {
+      await _gamesRef.doc(gameId).update({PendingCard.field: card.toFirestore()});
+    } catch (e) {
+      debugPrint('Error setting pending card: $e');
     }
   }
 
@@ -278,6 +293,8 @@ class OnlineGameRepository {
           'currentPlayerIndex': (playerIndex + 1) % game.players.length,
           'extraTurnAwarded': false,
           'lastActivityAt': FieldValue.serverTimestamp(),
+          // A card tapped before the time ran out is no longer pending.
+          PendingCard.field: FieldValue.delete(),
         });
       });
     } catch (e) {
