@@ -1253,4 +1253,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ageScreenChangeDecade => 'Değiştir';
+
+  @override
+  String get tabletopSeatingTitle => 'Oturma düzeni';
+
+  @override
+  String get tabletopSeatingFaceToFace => 'Karşılıklı';
+
+  @override
+  String get tabletopSeatingFaceToFaceHint =>
+      'Telefonu masaya koyun. 1. oyuncu alt kenarda, 2. oyuncu üst kenarda oturur.';
+
+  @override
+  String get tabletopSeatingPass => 'Elden ele';
+
+  @override
+  String get tabletopSeatingPassHint => 'Sırası gelen telefonu eline alır.';
+
+  @override
+  String get tabletopSeatingGroupNote =>
+      '3 ve 4 oyuncuda telefon elden ele dolaşır.';
+
+  @override
+  String get tabletopTurnBanner => 'Sıra sende';
+
+  @override
+  String tabletopTurnFor(String name) {
+    return '$name, sıra sende';
+  }
+
+  @override
+  String get tabletopHandoffPass => 'Telefonu ver';
+
+  @override
+  String get tabletopHandoffBody =>
+      'Hazır olunca düğmeye dokun. Tahta o zamana kadar kapalı kalır.';
+
+  @override
+  String get tabletopHandoffReady => 'Hazırım';
+
+  @override
+  String get tabletopExtraTurn => '+1 sıra';
+
+  @override
+  String get tabletopExtraTurnLabel => 'eşleşme buldu, bir sıra daha oynar';
+
+  @override
+  String tabletopScoreLabel(String name, int score, int matches) {
+    return '$name: $score puan, $matches eşleşme';
+  }
+
+  @override
+  String get tabletopTurnState => 'sıra bu oyuncuda';
 }

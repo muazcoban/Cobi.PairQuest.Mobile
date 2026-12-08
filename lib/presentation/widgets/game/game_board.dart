@@ -52,7 +52,9 @@ class GameBoard extends ConsumerWidget {
                 cards: game.cards,
                 gridSize: game.gridSize,
                 spacing: layout.spacing,
-                isProcessing: gameState.isProcessing,
+                // A passing local turn locks the cards like a pair check.
+                isProcessing: gameState.isProcessing || gameState.isTurnLocked,
+                faceTurns: faceTurnsFor(gameState),
               ),
             ),
           );
@@ -83,6 +85,15 @@ class GameBoard extends ConsumerWidget {
       ),
       ),
     );
+  }
+
+  /// Face to face, open pictures face the player whose turn it is: player 1
+  /// sits at the bottom edge (no turn), player 2 at the top edge (half a
+  /// turn). Null in every other mode, where pictures never turn.
+  static double? faceTurnsFor(GameStateData state) {
+    final game = state.currentGame;
+    if (game == null || !state.isTabletop) return null;
+    return game.currentPlayerIndex == 1 ? 0.5 : 0.0;
   }
 }
 
@@ -138,12 +149,14 @@ class _CardGrid extends ConsumerWidget {
   final GridSize gridSize;
   final double spacing;
   final bool isProcessing;
+  final double? faceTurns;
 
   const _CardGrid({
     required this.cards,
     required this.gridSize,
     required this.spacing,
     required this.isProcessing,
+    this.faceTurns,
   });
 
   @override
@@ -170,6 +183,7 @@ class _CardGrid extends ConsumerWidget {
           column: index % gridSize.cols + 1,
           isProcessing: isProcessing,
           isHinted: isHinted,
+          faceTurns: faceTurns,
         );
       },
     );
@@ -183,6 +197,7 @@ class _CardItem extends ConsumerWidget {
   final int column;
   final bool isProcessing;
   final bool isHinted;
+  final double? faceTurns;
 
   const _CardItem({
     super.key,
@@ -191,6 +206,7 @@ class _CardItem extends ConsumerWidget {
     required this.column,
     required this.isProcessing,
     this.isHinted = false,
+    this.faceTurns,
   });
 
   @override
@@ -204,6 +220,7 @@ class _CardItem extends ConsumerWidget {
       column: column,
       isDisabled: isProcessing || isShuffling,
       isHinted: isHinted,
+      faceTurns: faceTurns,
       onTap: () {
         ref.read(gameProvider.notifier).selectCard(card.id);
       },
