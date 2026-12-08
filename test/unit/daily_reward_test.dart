@@ -26,4 +26,22 @@ void main() {
       expect(claimedOn(const Duration(days: 30)).canClaimToday, isFalse);
     });
   });
+
+  group('DailyRewardProgress.displayStreak', () {
+    test('a new player sees day 1, not day 0', () {
+      expect(const DailyRewardProgress().displayStreak, 1);
+    });
+
+    test("yesterday's claim continues the streak", () {
+      expect(claimedOn(const Duration(days: -1)).displayStreak, 2);
+    });
+
+    test('after a missed day the streak starts again at 1', () {
+      expect(claimedOn(const Duration(days: -3)).displayStreak, 1);
+    });
+
+    test("after today's claim it shows the streak reached", () {
+      expect(claimedOn(Duration.zero).displayStreak, 1);
+    });
+  });
 }

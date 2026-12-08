@@ -78,6 +78,13 @@ class DailyRewardProgress extends Equatable {
     return difference <= 1;
   }
 
+  /// The streak the reward window shows. Before today's claim it counts
+  /// today, so a new player reads "day 1" instead of "day 0".
+  int get displayStreak {
+    if (!canClaimToday) return currentStreak;
+    return isStreakValid ? currentStreak + 1 : 1;
+  }
+
   /// Get current day in the reward cycle (1-7)
   int get currentDay {
     if (!isStreakValid) return 1;

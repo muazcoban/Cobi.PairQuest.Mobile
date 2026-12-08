@@ -84,9 +84,6 @@ class CoinRewards {
   // Combo rewards
   static const int comboBonus = 2; // per combo level
 
-  // Daily rewards (converted from old points system)
-  static const List<int> dailyCoins = [50, 75, 100, 150, 125, 150, 300];
-
   // Quest rewards
   static const int questEasy = 20;
   static const int questMedium = 50;
@@ -97,6 +94,33 @@ class CoinRewards {
   static const int achievementRare = 100;
   static const int achievementEpic = 250;
   static const int achievementLegendary = 500;
+
+  /// Share of the coins a level pays when it was already won before.
+  static const double repeatShare = 0.2;
+
+  /// Coins for winning [level]. The first win pays in full. A level that was
+  /// already won pays [repeatShare] of that: replaying the 2x2 level paid
+  /// 87 coins every time, which made power-ups (30-100 coins) almost free.
+  /// Reaching three stars for the first time still pays its bonuses, so
+  /// improving an old result is worth it.
+  static int forLevelWin({
+    required int level,
+    required int stars,
+    required bool isPerfect,
+    required int maxCombo,
+    required bool wonBefore,
+    required int previousStars,
+  }) {
+    final combo = maxCombo > 1 ? (maxCombo - 1) * comboBonus : 0;
+    final full = calculateGameWinCoins(level, stars, isPerfect) + combo;
+    if (!wonBefore) return full;
+
+    var coins = (full * repeatShare).round();
+    if (stars == 3 && previousStars < 3) {
+      coins += threeStarBonus + (isPerfect ? perfectGameBonus : 0);
+    }
+    return coins < 1 ? 1 : coins;
+  }
 
   /// Calculate game win coins based on level
   static int calculateGameWinCoins(int level, int stars, bool isPerfect) {

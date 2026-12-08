@@ -62,8 +62,9 @@ class _PowerUpBarState extends ConsumerState<PowerUpBar> {
 
     // Out of hints: one more for watching a rewarded ad, within the hint's
     // per-game limit. The button shows only with an ad loaded, and stays
-    // while its ad plays so the bar does not jump under it.
-    final adReady = ref.watch(rewardedOfferProvider);
+    // while its ad plays so the bar does not jump under it. Not for a child
+    // on Android (see midGameRewardedOfferProvider).
+    final adReady = ref.watch(midGameRewardedOfferProvider);
     final offerAdHint = !inventory.has(PowerUpType.hint) &&
         gameUsage.canUse(PowerUpType.hint) &&
         (adReady || _loadingAdHint);

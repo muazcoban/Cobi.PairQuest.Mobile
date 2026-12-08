@@ -736,5 +736,14 @@
   "shopBuyForGems": "Satın al · {amount} elmas",
   "shopGemConfirmTitle": "Elmasla satın alınsın mı?",
   "shopGemConfirmBody": "{item} ×{count} için {amount} elmas harcanacak.",
-  "shopPurchased": "{item} ×{count} alındı"
+  "shopPurchased": "{item} ×{count} alındı",
+  "cardMotion": "Kart animasyonu",
+  "cardMotionSystem": "Cihaz ayarına uy",
+  "cardMotionFlip": "Kartlar dönsün",
+  "cardMotionFade": "Yumuşak geçiş",
+  "shopUndo": "Geri al",
+  "shopUndone": "Satın alma geri alındı",
+  "shopUndoFailed": "Geri alınamadı: bir kısmı kullanılmış",
+  "ageScreenPickDecade": "Hangi yıllar arasında doğdun?",
+  "ageScreenChangeDecade": "Değiştir"
 }
