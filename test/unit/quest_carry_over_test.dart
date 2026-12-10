@@ -51,7 +51,13 @@ void main() {
     expect(paid, [QuestTemplates.easy[0].id]);
     expect(notifier.state.needsRefresh, isFalse);
     expect(notifier.state.quests, hasLength(3));
-    expect(notifier.state.claimableCount, 0);
+    // Today starts from zero. Only the game _loaded records counts, and it
+    // may finish a "play 1 game" quest drawn at random, so the claimable
+    // count is not always 0; yesterday's 9 must not show up anywhere.
+    for (final quest in notifier.state.quests) {
+      expect(notifier.state.progress[quest.id]?.currentValue ?? 0, lessThanOrEqualTo(1),
+          reason: quest.id);
+    }
   });
 
   test("today's saved quests pay nothing by themselves", () async {
