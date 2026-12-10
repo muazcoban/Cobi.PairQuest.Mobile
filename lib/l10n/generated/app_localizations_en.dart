@@ -1315,4 +1315,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineYourTurnBanner => 'Your turn';
+
+  @override
+  String threeStarGoal(int moves) {
+    return '3 stars: $moves moves or fewer';
+  }
 }

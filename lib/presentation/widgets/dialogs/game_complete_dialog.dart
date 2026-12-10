@@ -13,6 +13,10 @@ class GameCompleteDialog extends StatelessWidget {
   final bool isPerfectGame;
   final bool hasNextLevel;
   final int coinsEarned;
+
+  /// The most moves that give three stars on this board; shown under the
+  /// stars while the player has fewer than three. Null hides it.
+  final int? threeStarMoves;
   final VoidCallback onMainMenu;
   final VoidCallback onPlayAgain;
   final VoidCallback? onNextLevel;
@@ -30,6 +34,7 @@ class GameCompleteDialog extends StatelessWidget {
     required this.isPerfectGame,
     required this.hasNextLevel,
     this.coinsEarned = 0,
+    this.threeStarMoves,
     required this.onMainMenu,
     required this.onPlayAgain,
     this.onNextLevel,
@@ -150,6 +155,29 @@ class GameCompleteDialog extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: Column(
                 children: [
+                  // The goal for three stars, so a replay has a target.
+                  if (stars < 3 && threeStarMoves != null) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.flag_rounded, color: AppColors.primary, size: 18),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l10n.threeStarGoal(threeStarMoves!),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // Perfect game badge
                   if (isPerfectGame) ...[
                     Container(

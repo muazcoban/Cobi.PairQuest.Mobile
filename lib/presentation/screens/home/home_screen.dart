@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/game_config.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/services/age_signals_service.dart';
@@ -365,15 +364,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Classic and Timed mode continue from the highest unlocked level, so a
-  /// new player starts on the 2x2 tutorial level instead of 4x4.
+  /// new player starts on the 2x2 tutorial level instead of 4x4. After the
+  /// last level they open the first level without three stars.
   Future<void> _startGame(BuildContext context, GameMode mode) async {
     await ref.read(progressProvider.notifier).ready;
     if (!context.mounted) return;
-    final level = ref
-        .read(progressProvider)
-        .highestUnlockedLevel
-        .clamp(1, GameConfig.totalLevels)
-        .toInt();
+    final level = ref.read(progressProvider).nextGoalLevel;
 
     ref.read(gameProvider.notifier).startGame(level: level, mode: mode);
 

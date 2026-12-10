@@ -439,5 +439,6 @@
   "tabletopExtraTurnLabel": "found a pair, plays again",
   "tabletopScoreLabel": "{name}: {score} points, {matches, plural, =1{1 pair} other{{matches} pairs}}",
   "tabletopTurnState": "playing now",
-  "onlineYourTurnBanner": "Your turn"
+  "onlineYourTurnBanner": "Your turn",
+  "threeStarGoal": "3 stars: {moves} moves or fewer"
 }

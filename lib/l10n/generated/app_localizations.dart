@@ -2515,6 +2515,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sıra sende'**
   String get onlineYourTurnBanner;
+
+  /// Game complete dialog, shown while the level has fewer than three stars
+  ///
+  /// In tr, this message translates to:
+  /// **'3 yıldız: en çok {moves} hamle'**
+  String threeStarGoal(int moves);
 }
 
 class _AppLocalizationsDelegate

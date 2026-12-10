@@ -724,6 +724,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           isPerfectGame: game.isPerfectGame,
           hasNextLevel: game.level < GameConfig.totalLevels,
           coinsEarned: coinsToDouble,
+          threeStarMoves: ProgressNotifier.threeStarMaxMoves(game.gridSize.pairs),
           onWatchAdForDoubleCoins: coinsToDouble > 0 && ref.read(rewardedOfferProvider)
               ? () async {
                   final watched = await ads.showRewarded();

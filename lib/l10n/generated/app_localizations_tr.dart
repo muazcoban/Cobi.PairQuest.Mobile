@@ -1308,4 +1308,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onlineYourTurnBanner => 'Sıra sende';
+
+  @override
+  String threeStarGoal(int moves) {
+    return '3 yıldız: en çok $moves hamle';
+  }
 }

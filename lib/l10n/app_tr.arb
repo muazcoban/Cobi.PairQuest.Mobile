@@ -767,5 +767,7 @@
   "@tabletopScoreLabel": {"description": "VoiceOver label of a player score card in local multiplayer", "placeholders": {"name": {"type": "String"}, "score": {"type": "int"}, "matches": {"type": "int"}}},
   "tabletopTurnState": "sıra bu oyuncuda",
   "@tabletopTurnState": {"description": "VoiceOver text appended to the score label of the player whose turn it is"},
-  "onlineYourTurnBanner": "Sıra sende"
+  "onlineYourTurnBanner": "Sıra sende",
+  "threeStarGoal": "3 yıldız: en çok {moves} hamle",
+  "@threeStarGoal": {"description": "Game complete dialog, shown while the level has fewer than three stars", "placeholders": {"moves": {"type": "int"}}}
 }
