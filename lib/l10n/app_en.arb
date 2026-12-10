@@ -441,7 +441,6 @@
   "tabletopTurnState": "playing now",
   "onlineYourTurnBanner": "Your turn",
   "threeStarGoal": "3 stars: {moves} moves or fewer",
-  "achievementRewardCoins": "+{coins} coins",
   "dailyRewardReady": "Daily reward ready",
   "rewardsReady": "{count, plural, =1{1 reward ready} other{{count} rewards ready}}",
   "dailyRewardGraceUsed": "You took a day off and your streak goes on. One day off a week does not break it.",

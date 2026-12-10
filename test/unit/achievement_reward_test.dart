@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pair_quest/domain/entities/achievement.dart';
 import 'package:pair_quest/domain/entities/currency.dart';
 import 'package:pair_quest/domain/entities/player_stats.dart';
+import 'package:pair_quest/l10n/generated/app_localizations.dart';
 import 'package:pair_quest/presentation/providers/achievement_provider.dart';
 import 'package:pair_quest/presentation/providers/stats_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,5 +124,9 @@ void main() {
       'isUnlocked': false,
     });
     expect(old.rewardClaimed, isFalse);
+  });
+  test('the reward line uses the app\'s coin word: altın in Turkish', () {
+    expect(lookupAppLocalizations(const Locale('tr')).rewardCoins(100), '+100 altın');
+    expect(lookupAppLocalizations(const Locale('en')).rewardCoins(100), '+100 coins');
   });
 }

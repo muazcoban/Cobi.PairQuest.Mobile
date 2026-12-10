@@ -1322,11 +1322,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String achievementRewardCoins(int coins) {
-    return '+$coins coins';
-  }
-
-  @override
   String get dailyRewardReady => 'Daily reward ready';
 
   @override

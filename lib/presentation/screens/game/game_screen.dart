@@ -219,7 +219,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
               if (coins > 0) ...[
                 const SizedBox(width: 8),
                 Text(
-                  l10n.achievementRewardCoins(coins),
+                  l10n.rewardCoins(coins),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],

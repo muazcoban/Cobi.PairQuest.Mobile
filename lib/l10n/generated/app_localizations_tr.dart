@@ -1315,11 +1315,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String achievementRewardCoins(int coins) {
-    return '+$coins jeton';
-  }
-
-  @override
   String get dailyRewardReady => 'Günlük ödül hazır';
 
   @override

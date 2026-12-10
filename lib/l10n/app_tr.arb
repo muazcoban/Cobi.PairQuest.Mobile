@@ -770,8 +770,6 @@
   "onlineYourTurnBanner": "Sıra sende",
   "threeStarGoal": "3 yıldız: en çok {moves} hamle",
   "@threeStarGoal": {"description": "Game complete dialog, shown while the level has fewer than three stars", "placeholders": {"moves": {"type": "int"}}},
-  "achievementRewardCoins": "+{coins} jeton",
-  "@achievementRewardCoins": {"description": "Coins an unlocked achievement paid, on the achievement snackbar", "placeholders": {"coins": {"type": "int"}}},
   "dailyRewardReady": "Günlük ödül hazır",
   "@dailyRewardReady": {"description": "Home screen gift button, shown while today's daily reward can be claimed"},
   "rewardsReady": "{count} ödül hazır",
