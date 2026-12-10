@@ -6,6 +6,7 @@ import 'firebase_options.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/notification_service.dart';
+import 'core/utils/orientation_lock.dart';
 import 'presentation/providers/settings_provider.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/widgets/common/global_invitation_listener.dart';
@@ -19,6 +20,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Android phones stay in portrait; tablets may turn.
+  OrientationLock.instance.start();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
