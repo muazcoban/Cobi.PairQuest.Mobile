@@ -54,8 +54,8 @@ class AchievementProgress extends Equatable {
   /// Whether achievements unlocked before rewards existed (2.4.3) pay their
   /// coins once after the update. Their saved progress has no rewardClaimed
   /// field: false counts them as already paid, true pays them on the next
-  /// check.
-  static const bool payEarlierUnlocks = false;
+  /// check. Decided on 10 Dec 2026: players are paid once for them.
+  static const bool payEarlierUnlocks = true;
 
   final String achievementId;
   final int currentValue;

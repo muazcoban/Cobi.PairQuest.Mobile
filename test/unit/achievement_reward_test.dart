@@ -94,7 +94,7 @@ void main() {
     expect((saved['first_game'] as Map<String, dynamic>)['rewardClaimed'], isTrue);
   });
 
-  testWidgets('achievements unlocked before rewards follow payEarlierUnlocks', (tester) async {
+  testWidgets('achievements unlocked before rewards pay once after the update', (tester) async {
     // Progress saved by 2.4.2: unlocked, no rewardClaimed field.
     final stats = PlayerStats(firstPlayedAt: DateTime(2026, 1, 1)).copyWith(
       totalGamesPlayed: 1,
@@ -112,9 +112,18 @@ void main() {
       }),
     });
     final payer = _Payer();
-    await c.read(achievementProvider.notifier).claimRewards(payer.call);
+    final notifier = c.read(achievementProvider.notifier);
+    await notifier.claimRewards(payer.call);
+    expect(payer.paid['first_game'], CoinRewards.achievementCommon);
 
-    expect(payer.paid.containsKey('first_game'), AchievementProgress.payEarlierUnlocks);
+    // The next check, and the next launch, pay nothing more.
+    final again = _Payer();
+    await notifier.claimRewards(again.call);
+    expect(again.paid, isEmpty);
+    final saved = jsonDecode(
+      (await SharedPreferences.getInstance()).getString('achievement_progress')!,
+    ) as Map<String, dynamic>;
+    expect(saved['first_game']['rewardClaimed'], isTrue);
   });
 
   test('a locked achievement from old saved progress pays once it unlocks', () {
