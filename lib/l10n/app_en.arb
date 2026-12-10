@@ -449,5 +449,6 @@
   "opponentPairFoundAnnouncement": "Opponent found a pair",
   "opponentPairMissedAnnouncement": "Opponent missed",
   "starsEarnedLabel": "{count} of 3 stars",
-  "walletButtonLabel": "{coins} coins, {gems} gems. Opens the shop"
+  "walletButtonLabel": "{coins} coins, {gems} gems. Opens the shop",
+  "powerUpConfirmStock": "{count, plural, =1{You have 1, and this uses it.} other{You have {count}, and this uses one.}}"
 }

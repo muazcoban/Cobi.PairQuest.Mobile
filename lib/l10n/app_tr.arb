@@ -787,5 +787,7 @@
   "starsEarnedLabel": "3 yıldızdan {count}",
   "@starsEarnedLabel": {"description": "VoiceOver label of the stars on a level card", "placeholders": {"count": {"type": "int"}}},
   "walletButtonLabel": "{coins} altın, {gems} elmas. Mağazayı açar",
-  "@walletButtonLabel": {"description": "VoiceOver label of the wallet button on the home screen", "placeholders": {"coins": {"type": "int"}, "gems": {"type": "int"}}}
+  "@walletButtonLabel": {"description": "VoiceOver label of the wallet button on the home screen", "placeholders": {"coins": {"type": "int"}, "gems": {"type": "int"}}},
+  "powerUpConfirmStock": "Elinde {count} adet var, biri harcanır.",
+  "@powerUpConfirmStock": {"description": "Power-up confirmation: how many the player has and that one is spent", "placeholders": {"count": {"type": "int"}}}
 }

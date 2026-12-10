@@ -100,7 +100,7 @@ class _PowerUpBarState extends ConsumerState<PowerUpBar> {
                 powerUp: powerUp,
                 quantity: quantity,
                 isActive: isActive,
-                onTap: isActive ? null : () => _usePowerUp(powerUp),
+                onTap: isActive ? null : () => _confirmAndUse(powerUp, quantity),
               ),
             );
           }),
@@ -145,6 +145,26 @@ class _PowerUpBarState extends ConsumerState<PowerUpBar> {
     }
     await ref.read(powerUpInventoryProvider.notifier).addPowerUp(PowerUpType.hint, 1);
     await _usePowerUp(PowerUps.all.firstWhere((p) => p.type == PowerUpType.hint));
+  }
+
+  /// A power-up costs coins, and one tap used to spend it at once. It now
+  /// says what it does and asks first. The game pauses while it asks, so
+  /// the clock of a timed game does not run under the question.
+  Future<void> _confirmAndUse(PowerUp powerUp, int quantity) async {
+    final gameNotifier = ref.read(gameProvider.notifier);
+    if (ref.read(gameProvider).currentGame?.state != GameState.inProgress) return;
+    gameNotifier.pauseGame();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _PowerUpConfirmDialog(powerUp: powerUp, quantity: quantity),
+    );
+    if (!mounted) return;
+    if (ref.read(gameProvider).currentGame?.state == GameState.paused) {
+      gameNotifier.resumeGame();
+    }
+    if (confirmed != true) return;
+    if (ref.read(gameProvider).currentGame?.state != GameState.inProgress) return;
+    await _usePowerUp(powerUp);
   }
 
   Future<void> _usePowerUp(PowerUp powerUp) async {
@@ -201,6 +221,58 @@ class _PowerUpBarState extends ConsumerState<PowerUpBar> {
         ),
       );
     }
+  }
+}
+
+/// Says what a power-up does and how many are left, and asks before one is
+/// spent.
+class _PowerUpConfirmDialog extends StatelessWidget {
+  const _PowerUpConfirmDialog({required this.powerUp, required this.quantity});
+
+  final PowerUp powerUp;
+  final int quantity;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      // Large text must still reach the buttons.
+      scrollable: true,
+      title: Row(
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              powerUp.icon,
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontSize: 28),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(l10n.powerUpName(powerUp.type))),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.powerUpDescription(powerUp.type), style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 12),
+          Text(l10n.powerUpConfirmStock(quantity), style: theme.textTheme.bodyMedium),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.usePowerUp),
+        ),
+      ],
+    );
   }
 }
 
@@ -290,6 +362,7 @@ class _PowerUpButton extends StatelessWidget {
 
     return Semantics(
       label: l10n.powerUpButtonLabel(l10n.powerUpName(powerUp.type), quantity),
+      hint: l10n.powerUpDescription(powerUp.type),
       button: true,
       enabled: onTap != null,
       selected: isActive,

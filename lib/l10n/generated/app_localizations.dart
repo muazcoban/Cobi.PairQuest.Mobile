@@ -2575,6 +2575,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{coins} altın, {gems} elmas. Mağazayı açar'**
   String walletButtonLabel(int coins, int gems);
+
+  /// Power-up confirmation: how many the player has and that one is spent
+  ///
+  /// In tr, this message translates to:
+  /// **'Elinde {count} adet var, biri harcanır.'**
+  String powerUpConfirmStock(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1349,4 +1349,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String walletButtonLabel(int coins, int gems) {
     return '$coins altın, $gems elmas. Mağazayı açar';
   }
+
+  @override
+  String powerUpConfirmStock(int count) {
+    return 'Elinde $count adet var, biri harcanır.';
+  }
 }

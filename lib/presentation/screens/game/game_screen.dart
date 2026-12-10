@@ -378,8 +378,11 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                   const GameHeader(),
                 if (!isTabletop) _buildControls(game),
 
-                // Power-up bar (single player only)
-                if (!isMultiplayer && game?.state == GameState.inProgress)
+                // Power-up bar (single player only). It stays mounted while
+                // paused and draws nothing then: its confirmation and the
+                // rewarded ad pause the game and finish their work afterwards.
+                if (!isMultiplayer &&
+                    (game?.state == GameState.inProgress || game?.state == GameState.paused))
                   PowerUpBar(
                     isTimedMode: game?.mode == GameMode.timed,
                   ),

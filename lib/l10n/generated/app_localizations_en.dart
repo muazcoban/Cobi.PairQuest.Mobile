@@ -1362,4 +1362,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String walletButtonLabel(int coins, int gems) {
     return '$coins coins, $gems gems. Opens the shop';
   }
+
+  @override
+  String powerUpConfirmStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have $count, and this uses one.',
+      one: 'You have 1, and this uses it.',
+    );
+    return '$_temp0';
+  }
 }
