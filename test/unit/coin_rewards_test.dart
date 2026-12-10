@@ -36,4 +36,46 @@ void main() {
     expect(win(level: 1, stars: 1, isPerfect: false, maxCombo: 0, wonBefore: true, previousStars: 1),
         greaterThanOrEqualTo(1));
   });
+  group('timed loss', () {
+    int loss({int level = 20, int matches = 49, bool wonBefore = false}) =>
+        CoinRewards.forTimedLoss(level: level, matches: matches, wonBefore: wonBefore);
+
+    test('no pairs found pays nothing', () {
+      expect(loss(matches: 0), 0);
+    });
+
+    test('a few pairs pay five coins each', () {
+      // Level 20 caps at 55; two pairs stay under it.
+      expect(loss(matches: 2), 10);
+    });
+
+    test('never pays more than half of the level base win reward', () {
+      // Level 20 base win is 10 + 20 * 5 = 110; 49 pairs used to pay 245.
+      expect(loss(), 55);
+      expect(loss(level: 1, matches: 2), 7); // base 15 -> cap 7
+    });
+
+    test('a level already won pays the repeat share of the loss', () {
+      expect(loss(wonBefore: true), 11); // 55 * 0.2
+      expect(loss(level: 1, matches: 1, wonBefore: true), 1);
+    });
+
+    test('losing never pays more than winning the same level', () {
+      for (var level = 1; level <= 20; level++) {
+        final pairs = level * 5; // more than any board has
+        for (final wonBefore in [false, true]) {
+          final lost = loss(level: level, matches: pairs, wonBefore: wonBefore);
+          final won = win(
+            level: level,
+            stars: 1,
+            isPerfect: false,
+            maxCombo: 0,
+            wonBefore: wonBefore,
+            previousStars: 1,
+          );
+          expect(lost, lessThan(won), reason: 'level $level, wonBefore $wonBefore');
+        }
+      }
+    });
+  });
 }

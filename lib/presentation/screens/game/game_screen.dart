@@ -9,6 +9,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/services/review_prompt_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/entities/card.dart';
+import '../../../domain/entities/currency.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/achievement_l10n.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -771,8 +772,13 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     final game = ref.read(gameProvider).currentGame;
     if (game == null) return;
 
-    // Partial completion coins: 5 coins per matched pair
-    final partialCoins = game.matches * 5;
+    // Partial completion coins, capped so that losing never beats winning.
+    final before = ref.read(progressProvider).getLevelProgress(game.level);
+    final partialCoins = CoinRewards.forTimedLoss(
+      level: game.level,
+      matches: game.matches,
+      wonBefore: (before?.timesCompleted ?? 0) > 0,
+    );
     final ads = ref.read(adServiceProvider);
     final gameNotifier = ref.read(gameProvider.notifier);
 
