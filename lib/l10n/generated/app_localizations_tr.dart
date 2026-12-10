@@ -1354,4 +1354,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String powerUpConfirmStock(int count) {
     return 'Elinde $count adet var, biri harcanır.';
   }
+
+  @override
+  String get errorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get errorGeneric => 'Bir şeyler ters gitti. Biraz sonra tekrar dene.';
 }

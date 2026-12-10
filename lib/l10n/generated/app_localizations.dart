@@ -2581,6 +2581,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Elinde {count} adet var, biri harcanır.'**
   String powerUpConfirmStock(int count);
+
+  /// Shown instead of the exception text when the server could not be reached
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get errorNetwork;
+
+  /// Shown instead of the exception text for any other failure
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Biraz sonra tekrar dene.'**
+  String get errorGeneric;
 }
 
 class _AppLocalizationsDelegate

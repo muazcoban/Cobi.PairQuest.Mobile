@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../domain/entities/matchmaking.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/matchmaking_provider.dart';
 import '../../providers/online_profile_provider.dart';
@@ -98,7 +99,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
       } else if (next.state == MatchmakingUIState.timeout) {
         _onTimeout(l10n);
       } else if (next.state == MatchmakingUIState.error) {
-        _onError(l10n, next.errorMessage ?? 'Unknown error');
+        _onError(l10n, next.error ?? next.errorMessage);
       }
     });
 
@@ -455,11 +456,11 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen>
     );
   }
 
-  void _onError(AppLocalizations l10n, String error) {
+  void _onError(AppLocalizations l10n, Object? error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${l10n.errorOccurred}: $error'),
-        backgroundColor: Colors.red,
+        content: Text(l10n.errorMessage(error)),
+        backgroundColor: AppColors.errorStrong,
       ),
     );
   }

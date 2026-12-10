@@ -1373,4 +1373,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorNetwork =>
+      'Could not connect. Check your internet connection and try again.';
+
+  @override
+  String get errorGeneric =>
+      'Something went wrong. Please try again in a moment.';
 }

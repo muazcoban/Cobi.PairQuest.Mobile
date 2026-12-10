@@ -789,5 +789,9 @@
   "walletButtonLabel": "{coins} altın, {gems} elmas. Mağazayı açar",
   "@walletButtonLabel": {"description": "VoiceOver label of the wallet button on the home screen", "placeholders": {"coins": {"type": "int"}, "gems": {"type": "int"}}},
   "powerUpConfirmStock": "Elinde {count} adet var, biri harcanır.",
-  "@powerUpConfirmStock": {"description": "Power-up confirmation: how many the player has and that one is spent", "placeholders": {"count": {"type": "int"}}}
+  "@powerUpConfirmStock": {"description": "Power-up confirmation: how many the player has and that one is spent", "placeholders": {"count": {"type": "int"}}},
+  "errorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+  "@errorNetwork": {"description": "Shown instead of the exception text when the server could not be reached"},
+  "errorGeneric": "Bir şeyler ters gitti. Biraz sonra tekrar dene.",
+  "@errorGeneric": {"description": "Shown instead of the exception text for any other failure"}
 }

@@ -13,6 +13,7 @@ import '../../../domain/entities/game.dart';
 import '../../../domain/entities/online_game.dart';
 import '../../../domain/entities/online_player.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/friends_provider.dart';
 import '../../providers/online_game_provider.dart';
@@ -377,7 +378,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen>
               return _buildGameContent(l10n, game, myId);
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => _buildError(l10n, e.toString()),
+            error: (e, _) => _buildError(l10n, l10n.errorMessage(e)),
           ),
         ),
       ),
@@ -409,7 +410,10 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen>
         children: [
           const Icon(Icons.error_outline, size: 64, color: Colors.red),
           const SizedBox(height: 16),
-          Text('${l10n.errorOccurred}: $error'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(error, textAlign: TextAlign.center),
+          ),
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),

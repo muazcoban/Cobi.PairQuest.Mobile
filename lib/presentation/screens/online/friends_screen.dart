@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../data/repositories/moderation_repository.dart';
 import '../../../domain/entities/matchmaking.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/friends_provider.dart';
 import '../../providers/matchmaking_provider.dart';
@@ -107,7 +108,12 @@ class _FriendsListTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('${l10n.errorOccurred}: $e')),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.errorMessage(e), textAlign: TextAlign.center),
+        ),
+      ),
     );
   }
 
@@ -211,7 +217,12 @@ class _RequestsTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('${l10n.errorOccurred}: $e')),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.errorMessage(e), textAlign: TextAlign.center),
+        ),
+      ),
     );
   }
 }

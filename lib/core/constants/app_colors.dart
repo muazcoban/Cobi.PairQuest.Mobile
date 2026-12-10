@@ -34,6 +34,8 @@ class AppColors {
   // 500 and Amber 500 give 2.5:1 and 2.2:1.
   static const Color successStrong = Color(0xFF047857); // Emerald 700, 5.48:1
   static const Color accentStrong = Color(0xFFB45309);  // Amber 700, 5.02:1
+  // Colors.red gives 3.68:1 behind white text.
+  static const Color errorStrong = Color(0xFFB91C1C);   // Red 700, 6.47:1
 
   // Background Colors
   static const Color backgroundLight = Color(0xFFF8FAFC); // Slate 50

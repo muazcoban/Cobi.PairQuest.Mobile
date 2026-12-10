@@ -104,6 +104,7 @@ void main() {
     bool reduceMotion = false,
     bool screenReader = false,
     Map<String, Object> prefs = const {},
+    List<Override> overrides = const [],
   }) async {
     // A large phone. The test font draws every glyph as a full square.
     tester.view.physicalSize = const Size(1290, 2796);
@@ -122,6 +123,7 @@ void main() {
       currentPlayerIdProvider.overrideWith((ref) => _me),
       audioServiceProvider.overrideWithValue(audio),
       hapticServiceProvider.overrideWithValue(haptics),
+      ...overrides,
     ]);
     addTearDown(container.dispose);
     container.read(settingsProvider);
@@ -459,5 +461,19 @@ void main() {
 
     expect(announced, isEmpty);
     await finish(tester);
+  });
+  testWidgets('a failed game stream says what to do, not the exception', (tester) async {
+    await openScreen(tester, onTurn: _me, overrides: [
+      onlineGameProvider.overrideWith((ref, id) => Stream.error(FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'unavailable',
+            message: 'The service is currently unavailable.',
+          ))),
+    ]);
+    await tester.pump();
+
+    expect(find.text('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'), findsOneWidget);
+    expect(find.textContaining('cloud_firestore'), findsNothing);
+    expect(find.textContaining('unavailable'), findsNothing);
   });
 }

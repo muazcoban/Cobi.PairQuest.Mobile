@@ -450,5 +450,7 @@
   "opponentPairMissedAnnouncement": "Opponent missed",
   "starsEarnedLabel": "{count} of 3 stars",
   "walletButtonLabel": "{coins} coins, {gems} gems. Opens the shop",
-  "powerUpConfirmStock": "{count, plural, =1{You have 1, and this uses it.} other{You have {count}, and this uses one.}}"
+  "powerUpConfirmStock": "{count, plural, =1{You have 1, and this uses it.} other{You have {count}, and this uses one.}}",
+  "errorNetwork": "Could not connect. Check your internet connection and try again.",
+  "errorGeneric": "Something went wrong. Please try again in a moment."
 }

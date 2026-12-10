@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../data/repositories/moderation_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/online_leaderboard_provider.dart';
 import '../../providers/online_profile_provider.dart';
@@ -429,7 +430,7 @@ class OnlineLeaderboardScreen extends ConsumerWidget {
             children: [
               Icon(Icons.error_outline, size: 48, color: Colors.red.shade400),
               const SizedBox(height: 16),
-              Text('${l10n.errorOccurred}: $e', textAlign: TextAlign.center),
+              Text(l10n.errorMessage(e), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: refresh, child: Text(l10n.retry)),
             ],
