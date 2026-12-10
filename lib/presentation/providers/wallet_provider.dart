@@ -197,8 +197,8 @@ class WalletNotifier extends StateNotifier<PlayerWallet> {
     await addCoins(coins);
   }
 
-  /// Award coins for achievement unlock
-  Future<void> awardAchievement(String rarity) async {
+  /// Award coins for achievement unlock and return how many.
+  Future<int> awardAchievement(String rarity) async {
     int coins;
     switch (rarity.toLowerCase()) {
       case 'common':
@@ -217,6 +217,7 @@ class WalletNotifier extends StateNotifier<PlayerWallet> {
         coins = CoinRewards.achievementCommon;
     }
     await addCoins(coins);
+    return coins;
   }
 
   /// Reset wallet (for testing)

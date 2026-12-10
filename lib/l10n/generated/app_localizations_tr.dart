@@ -1313,4 +1313,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String threeStarGoal(int moves) {
     return '3 yıldız: en çok $moves hamle';
   }
+
+  @override
+  String achievementRewardCoins(int coins) {
+    return '+$coins jeton';
+  }
 }

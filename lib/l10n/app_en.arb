@@ -440,5 +440,6 @@
   "tabletopScoreLabel": "{name}: {score} points, {matches, plural, =1{1 pair} other{{matches} pairs}}",
   "tabletopTurnState": "playing now",
   "onlineYourTurnBanner": "Your turn",
-  "threeStarGoal": "3 stars: {moves} moves or fewer"
+  "threeStarGoal": "3 stars: {moves} moves or fewer",
+  "achievementRewardCoins": "+{coins} coins"
 }

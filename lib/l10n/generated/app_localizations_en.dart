@@ -1320,4 +1320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String threeStarGoal(int moves) {
     return '3 stars: $moves moves or fewer';
   }
+
+  @override
+  String achievementRewardCoins(int coins) {
+    return '+$coins coins';
+  }
 }

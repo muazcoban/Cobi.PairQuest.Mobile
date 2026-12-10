@@ -51,16 +51,26 @@ class Achievement extends Equatable {
 
 /// Player's progress on an achievement
 class AchievementProgress extends Equatable {
+  /// Whether achievements unlocked before rewards existed (2.4.3) pay their
+  /// coins once after the update. Their saved progress has no rewardClaimed
+  /// field: false counts them as already paid, true pays them on the next
+  /// check.
+  static const bool payEarlierUnlocks = false;
+
   final String achievementId;
   final int currentValue;
   final bool isUnlocked;
   final DateTime? unlockedAt;
+
+  /// Whether the coin reward of this achievement was paid.
+  final bool rewardClaimed;
 
   const AchievementProgress({
     required this.achievementId,
     this.currentValue = 0,
     this.isUnlocked = false,
     this.unlockedAt,
+    this.rewardClaimed = false,
   });
 
   AchievementProgress copyWith({
@@ -68,12 +78,14 @@ class AchievementProgress extends Equatable {
     int? currentValue,
     bool? isUnlocked,
     DateTime? unlockedAt,
+    bool? rewardClaimed,
   }) {
     return AchievementProgress(
       achievementId: achievementId ?? this.achievementId,
       currentValue: currentValue ?? this.currentValue,
       isUnlocked: isUnlocked ?? this.isUnlocked,
       unlockedAt: unlockedAt ?? this.unlockedAt,
+      rewardClaimed: rewardClaimed ?? this.rewardClaimed,
     );
   }
 
@@ -83,22 +95,27 @@ class AchievementProgress extends Equatable {
       'currentValue': currentValue,
       'isUnlocked': isUnlocked,
       'unlockedAt': unlockedAt?.toIso8601String(),
+      'rewardClaimed': rewardClaimed,
     };
   }
 
   factory AchievementProgress.fromJson(Map<String, dynamic> json) {
+    final isUnlocked = json['isUnlocked'] as bool? ?? false;
     return AchievementProgress(
       achievementId: json['achievementId'] ?? '',
       currentValue: json['currentValue'] ?? 0,
-      isUnlocked: json['isUnlocked'] ?? false,
+      isUnlocked: isUnlocked,
       unlockedAt: json['unlockedAt'] != null
           ? DateTime.parse(json['unlockedAt'])
           : null,
+      rewardClaimed:
+          json['rewardClaimed'] as bool? ?? (isUnlocked && !payEarlierUnlocks),
     );
   }
 
   @override
-  List<Object?> get props => [achievementId, currentValue, isUnlocked, unlockedAt];
+  List<Object?> get props =>
+      [achievementId, currentValue, isUnlocked, unlockedAt, rewardClaimed];
 }
 
 /// All achievements in the game

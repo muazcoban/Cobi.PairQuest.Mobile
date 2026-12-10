@@ -2521,6 +2521,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'3 yıldız: en çok {moves} hamle'**
   String threeStarGoal(int moves);
+
+  /// Coins an unlocked achievement paid, on the achievement snackbar
+  ///
+  /// In tr, this message translates to:
+  /// **'+{coins} jeton'**
+  String achievementRewardCoins(int coins);
 }
 
 class _AppLocalizationsDelegate
