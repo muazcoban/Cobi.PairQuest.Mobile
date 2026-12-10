@@ -1343,4 +1343,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyRewardGraceUsed =>
       'You took a day off and your streak goes on. One day off a week does not break it.';
+
+  @override
+  String get previewOverAnnouncement => 'Cards are face down, the game starts';
+
+  @override
+  String opponentCardAnnouncement(String card) {
+    return 'Opponent turned over $card';
+  }
+
+  @override
+  String get opponentPairFoundAnnouncement => 'Opponent found a pair';
+
+  @override
+  String get opponentPairMissedAnnouncement => 'Opponent missed';
+
+  @override
+  String starsEarnedLabel(int count) {
+    return '$count of 3 stars';
+  }
+
+  @override
+  String walletButtonLabel(int coins, int gems) {
+    return '$coins coins, $gems gems. Opens the shop';
+  }
 }

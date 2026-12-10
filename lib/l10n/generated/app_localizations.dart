@@ -2545,6 +2545,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.'**
   String get dailyRewardGraceUsed;
+
+  /// VoiceOver announcement when the preview ends
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartlar kapandı, oyun başladı'**
+  String get previewOverAnnouncement;
+
+  /// VoiceOver announcement in an online game when the opponent turns a card over
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip açtı: {card}'**
+  String opponentCardAnnouncement(String card);
+
+  /// VoiceOver announcement in an online game when the opponent's pair matches
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip eşleştirdi'**
+  String get opponentPairFoundAnnouncement;
+
+  /// VoiceOver announcement in an online game when the opponent's pair does not match
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip eşleştiremedi'**
+  String get opponentPairMissedAnnouncement;
+
+  /// VoiceOver label of the stars on a level card
+  ///
+  /// In tr, this message translates to:
+  /// **'3 yıldızdan {count}'**
+  String starsEarnedLabel(int count);
+
+  /// VoiceOver label of the wallet button on the home screen
+  ///
+  /// In tr, this message translates to:
+  /// **'{coins} altın, {gems} elmas. Mağazayı açar'**
+  String walletButtonLabel(int coins, int gems);
 }
 
 class _AppLocalizationsDelegate

@@ -455,6 +455,23 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     if (previous == null || next == null) return;
     if (!MediaQuery.accessibleNavigationOf(context)) return;
 
+    // The preview turns the cards over one by one; announcing each card
+    // read up to 100 pictures in a row. It is announced once at the start
+    // and once when the cards are face down again.
+    if (next.state == GameState.preview || previous.state == GameState.preview) {
+      final l10n = AppLocalizations.of(context)!;
+      String? message;
+      if (next.state == GameState.preview && previous.state != GameState.preview) {
+        message = l10n.memorize;
+      } else if (previous.state == GameState.preview && next.state == GameState.inProgress) {
+        message = l10n.previewOverAnnouncement;
+      }
+      if (message != null) {
+        SemanticsService.sendAnnouncement(View.of(context), message, Directionality.of(context));
+      }
+      return;
+    }
+
     final before = {for (final card in previous.cards) card.id: card.state};
     final revealed = next.cards
         .where((c) => c.state == CardState.revealed && before[c.id] == CardState.hidden)

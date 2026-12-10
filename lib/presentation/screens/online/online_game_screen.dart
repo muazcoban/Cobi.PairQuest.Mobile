@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/game_config.dart';
@@ -138,9 +139,25 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen>
     // up through the override set above instead of turning it back.
     final pending = game.opponentPendingPosition(myId);
     if (pending != _opponentPending) {
-      if (pending != null) _playSound(SoundEffect.cardFlip);
+      if (pending != null) {
+        _playSound(SoundEffect.cardFlip);
+        _announceOpponentCard(pending);
+      }
       _opponentPending = pending;
     }
+  }
+
+  /// VoiceOver hears what the opponent turns over and how the pair ends;
+  /// the board changes by itself, so nothing else would tell them.
+  void _announce(String message) {
+    if (!mounted || !MediaQuery.accessibleNavigationOf(context)) return;
+    SemanticsService.sendAnnouncement(View.of(context), message, Directionality.of(context));
+  }
+
+  void _announceOpponentCard(int position) {
+    final cards = ref.read(onlineGameProvider(widget.gameId)).valueOrNull?.cardPairIds;
+    if (cards == null || position < 0 || position >= cards.length) return;
+    _announce(AppLocalizations.of(context)!.opponentCardAnnouncement(cards[position]));
   }
 
   /// Plays back the opponent's moves since [from]. After a long gap (a
@@ -194,14 +211,18 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen>
     if (!firstCardShown) {
       _showCards({move.card1Position: CardState.revealed});
       _playSound(SoundEffect.cardFlip);
+      _announceOpponentCard(move.card1Position);
       await Future.delayed(_secondCardDelay);
       if (!mounted) return;
     }
     _showCards({move.card2Position: CardState.revealed});
     _playSound(SoundEffect.cardFlip);
+    _announceOpponentCard(move.card2Position);
     await _playResult(move.card1Position, move.card2Position,
         matched: move.matched, mine: false);
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    _announce(move.matched ? l10n.opponentPairFoundAnnouncement : l10n.opponentPairMissedAnnouncement);
     setState(() {
       _cardOverrides.remove(move.card1Position);
       _cardOverrides.remove(move.card2Position);

@@ -1330,4 +1330,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dailyRewardGraceUsed =>
       'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.';
+
+  @override
+  String get previewOverAnnouncement => 'Kartlar kapandı, oyun başladı';
+
+  @override
+  String opponentCardAnnouncement(String card) {
+    return 'Rakip açtı: $card';
+  }
+
+  @override
+  String get opponentPairFoundAnnouncement => 'Rakip eşleştirdi';
+
+  @override
+  String get opponentPairMissedAnnouncement => 'Rakip eşleştiremedi';
+
+  @override
+  String starsEarnedLabel(int count) {
+    return '3 yıldızdan $count';
+  }
+
+  @override
+  String walletButtonLabel(int coins, int gems) {
+    return '$coins altın, $gems elmas. Mağazayı açar';
+  }
 }

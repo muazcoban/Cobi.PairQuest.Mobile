@@ -777,5 +777,17 @@
   "rewardsReady": "{count} ödül hazır",
   "@rewardsReady": {"description": "VoiceOver text of the badge on the Daily Quests button", "placeholders": {"count": {"type": "int"}}},
   "dailyRewardGraceUsed": "Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.",
-  "@dailyRewardGraceUsed": {"description": "Daily reward window, when a missed day was forgiven"}
+  "@dailyRewardGraceUsed": {"description": "Daily reward window, when a missed day was forgiven"},
+  "previewOverAnnouncement": "Kartlar kapandı, oyun başladı",
+  "@previewOverAnnouncement": {"description": "VoiceOver announcement when the preview ends"},
+  "opponentCardAnnouncement": "Rakip açtı: {card}",
+  "@opponentCardAnnouncement": {"description": "VoiceOver announcement in an online game when the opponent turns a card over", "placeholders": {"card": {"type": "String"}}},
+  "opponentPairFoundAnnouncement": "Rakip eşleştirdi",
+  "@opponentPairFoundAnnouncement": {"description": "VoiceOver announcement in an online game when the opponent's pair matches"},
+  "opponentPairMissedAnnouncement": "Rakip eşleştiremedi",
+  "@opponentPairMissedAnnouncement": {"description": "VoiceOver announcement in an online game when the opponent's pair does not match"},
+  "starsEarnedLabel": "3 yıldızdan {count}",
+  "@starsEarnedLabel": {"description": "VoiceOver label of the stars on a level card", "placeholders": {"count": {"type": "int"}}},
+  "walletButtonLabel": "{coins} altın, {gems} elmas. Mağazayı açar",
+  "@walletButtonLabel": {"description": "VoiceOver label of the wallet button on the home screen", "placeholders": {"coins": {"type": "int"}, "gems": {"type": "int"}}}
 }

@@ -593,7 +593,13 @@ class _WalletButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletProvider);
 
-    return GestureDetector(
+    // VoiceOver read only the two numbers; it now says what they are and
+    // that the button opens the shop.
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!.walletButtonLabel(wallet.coins, wallet.gems),
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -621,6 +627,7 @@ class _WalletButton extends ConsumerWidget {
             _PoppingAmount(text: wallet.gems.toString()),
           ],
         ),
+      ),
       ),
     );
   }

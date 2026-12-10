@@ -323,13 +323,39 @@ class _MemoryCardState extends State<MemoryCard>
         builder: (context, constraints) {
           // The emoji is the card's picture: sized to the card, not to the
           // Dynamic Type setting, so it never spills over the edges.
-          final size = math.min(constraints.maxWidth, constraints.maxHeight) * 0.6;
+          final side = math.min(constraints.maxWidth, constraints.maxHeight);
+          final size = side * 0.6;
           final picture = Text(
             widget.card.imageAsset,
             textScaler: TextScaler.noScaling,
             style: TextStyle(fontSize: size),
           );
-          return Center(child: _orientPicture(picture));
+          final centered = Center(child: _orientPicture(picture));
+          if (!isMatched) return centered;
+          // A check mark tells a matched card apart without its green
+          // colour (HIG Accessibility: don't rely on colour alone).
+          final mark = (side * 0.3).clamp(10.0, 22.0);
+          return Stack(
+            children: [
+              Positioned.fill(child: centered),
+              Positioned(
+                top: 2,
+                right: 2,
+                child: Container(
+                  key: const ValueKey('matched-mark'),
+                  width: mark,
+                  height: mark,
+                  // Emerald 700: the white check needs 3:1, Emerald 500
+                  // gives 2.5:1.
+                  decoration: const BoxDecoration(
+                    color: AppColors.successStrong,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.check_rounded, color: Colors.white, size: mark * 0.8),
+                ),
+              ),
+            ],
+          );
         },
       ),
     );

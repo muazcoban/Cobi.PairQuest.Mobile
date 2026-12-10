@@ -444,5 +444,11 @@
   "achievementRewardCoins": "+{coins} coins",
   "dailyRewardReady": "Daily reward ready",
   "rewardsReady": "{count, plural, =1{1 reward ready} other{{count} rewards ready}}",
-  "dailyRewardGraceUsed": "You took a day off and your streak goes on. One day off a week does not break it."
+  "dailyRewardGraceUsed": "You took a day off and your streak goes on. One day off a week does not break it.",
+  "previewOverAnnouncement": "Cards are face down, the game starts",
+  "opponentCardAnnouncement": "Opponent turned over {card}",
+  "opponentPairFoundAnnouncement": "Opponent found a pair",
+  "opponentPairMissedAnnouncement": "Opponent missed",
+  "starsEarnedLabel": "{count} of 3 stars",
+  "walletButtonLabel": "{coins} coins, {gems} gems. Opens the shop"
 }
