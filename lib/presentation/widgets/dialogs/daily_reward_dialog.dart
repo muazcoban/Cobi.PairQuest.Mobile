@@ -78,6 +78,19 @@ class DailyRewardDialog extends ConsumerWidget {
               ],
             ),
 
+            // A missed day kept the streak: say so, without blame.
+            if (canClaim && progress.usesGraceToday) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.dailyRewardGraceUsed,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary(context),
+                ),
+              ),
+            ],
+
             const SizedBox(height: 24),
 
             // Weekly rewards grid

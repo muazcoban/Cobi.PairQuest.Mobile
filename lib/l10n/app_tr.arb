@@ -771,5 +771,11 @@
   "threeStarGoal": "3 yıldız: en çok {moves} hamle",
   "@threeStarGoal": {"description": "Game complete dialog, shown while the level has fewer than three stars", "placeholders": {"moves": {"type": "int"}}},
   "achievementRewardCoins": "+{coins} jeton",
-  "@achievementRewardCoins": {"description": "Coins an unlocked achievement paid, on the achievement snackbar", "placeholders": {"coins": {"type": "int"}}}
+  "@achievementRewardCoins": {"description": "Coins an unlocked achievement paid, on the achievement snackbar", "placeholders": {"coins": {"type": "int"}}},
+  "dailyRewardReady": "Günlük ödül hazır",
+  "@dailyRewardReady": {"description": "Home screen gift button, shown while today's daily reward can be claimed"},
+  "rewardsReady": "{count} ödül hazır",
+  "@rewardsReady": {"description": "VoiceOver text of the badge on the Daily Quests button", "placeholders": {"count": {"type": "int"}}},
+  "dailyRewardGraceUsed": "Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.",
+  "@dailyRewardGraceUsed": {"description": "Daily reward window, when a missed day was forgiven"}
 }

@@ -1318,4 +1318,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String achievementRewardCoins(int coins) {
     return '+$coins jeton';
   }
+
+  @override
+  String get dailyRewardReady => 'Günlük ödül hazır';
+
+  @override
+  String rewardsReady(int count) {
+    return '$count ödül hazır';
+  }
+
+  @override
+  String get dailyRewardGraceUsed =>
+      'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.';
 }

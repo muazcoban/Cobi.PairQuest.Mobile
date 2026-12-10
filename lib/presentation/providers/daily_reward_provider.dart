@@ -34,7 +34,7 @@ class DailyRewardNotifier extends StateNotifier<DailyRewardProgress> {
         final data = jsonDecode(progressJson) as Map<String, dynamic>;
         state = DailyRewardProgress.fromJson(data);
 
-        // Check if streak should be reset (more than 1 day gap)
+        // Reset the streak after a gap the weekly missed day does not cover
         if (!state.isStreakValid) {
           state = state.copyWith(currentStreak: 0);
           _saveProgress();
@@ -103,11 +103,7 @@ class DailyRewardNotifier extends StateNotifier<DailyRewardProgress> {
       }
     }
 
-    state = state.copyWith(
-      currentStreak: newStreak,
-      lastClaimedAt: DateTime.now(),
-      totalClaimed: state.totalClaimed + reward.coins,
-    );
+    state = state.claimed(now: DateTime.now(), streak: newStreak, coins: reward.coins);
 
     _saveProgress();
     return reward;

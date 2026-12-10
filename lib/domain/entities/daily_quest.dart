@@ -113,6 +113,16 @@ class DailyQuestsData extends Equatable {
         date.day != now.day;
   }
 
+  /// Quests finished today whose reward is still to take. An earlier day's
+  /// quests count none: they pay by themselves when the new day starts.
+  int get claimableCount {
+    if (needsRefresh) return 0;
+    return quests.where((quest) {
+      final p = progress[quest.id];
+      return p != null && p.isCompleted && !p.isRewardClaimed;
+    }).length;
+  }
+
   /// Get completed quest count
   int get completedCount =>
       progress.values.where((p) => p.isCompleted).length;

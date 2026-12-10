@@ -1325,4 +1325,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String achievementRewardCoins(int coins) {
     return '+$coins coins';
   }
+
+  @override
+  String get dailyRewardReady => 'Daily reward ready';
+
+  @override
+  String rewardsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rewards ready',
+      one: '1 reward ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyRewardGraceUsed =>
+      'You took a day off and your streak goes on. One day off a week does not break it.';
 }

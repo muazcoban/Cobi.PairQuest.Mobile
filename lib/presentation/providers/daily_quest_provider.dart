@@ -1,20 +1,39 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/daily_quest.dart';
 import '../../domain/entities/power_up.dart';
+import 'power_up_provider.dart';
+import 'wallet_provider.dart';
+
+/// Pays the reward of one quest: its coins and any power-up.
+typedef QuestRewardPayer = Future<void> Function(DailyQuest quest);
 
 /// Provider for daily quests
 final dailyQuestProvider =
     StateNotifierProvider<DailyQuestNotifier, DailyQuestsData>((ref) {
-  return DailyQuestNotifier();
+  return DailyQuestNotifier(
+    payReward: (quest) async {
+      await ref.read(walletProvider.notifier).addCoins(quest.rewardPoints);
+      final powerUp = quest.rewardPowerUp;
+      if (powerUp != null && quest.rewardPowerUpQuantity > 0) {
+        await ref
+            .read(powerUpInventoryProvider.notifier)
+            .addPowerUp(powerUp, quest.rewardPowerUpQuantity);
+      }
+    },
+  );
 });
 
 /// Notifier for managing daily quests
 class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
   static const String _storageKey = 'daily_quests';
   final Random _random = Random();
+
+  /// Pays a quest finished on an earlier day whose reward was not taken.
+  final QuestRewardPayer? _payReward;
 
   // Track daily progress
   int _todayGamesPlayed = 0;
@@ -27,8 +46,9 @@ class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
   int _todayWinsWithoutPowerUp = 0;
   int _todayTimedModeWins = 0;
 
-  DailyQuestNotifier()
-      : super(DailyQuestsData(
+  DailyQuestNotifier({QuestRewardPayer? payReward})
+      : _payReward = payReward,
+        super(DailyQuestsData(
           date: DateTime.now(),
           quests: const [],
         )) {
@@ -50,23 +70,23 @@ class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
       if (questsJson != null) {
         final data = jsonDecode(questsJson) as Map<String, dynamic>;
         final savedDate = DateTime.parse(data['date']);
+        final questsData = (data['quests'] as List<dynamic>?) ?? [];
+        final quests = _reconstructQuests(questsData);
+
+        final progressMap = <String, QuestProgress>{};
+        if (data['progress'] != null) {
+          (data['progress'] as Map<String, dynamic>).forEach((key, value) {
+            progressMap[key] = QuestProgress.fromJson(value);
+          });
+        }
+        final saved = DailyQuestsData(
+          date: savedDate,
+          quests: quests,
+          progress: progressMap,
+        );
 
         // Check if we need new quests (new day)
-        final now = DateTime.now();
-        if (savedDate.year == now.year &&
-            savedDate.month == now.month &&
-            savedDate.day == now.day) {
-          // Load saved quests
-          final questsData = (data['quests'] as List<dynamic>?) ?? [];
-          final quests = _reconstructQuests(questsData);
-
-          final progressMap = <String, QuestProgress>{};
-          if (data['progress'] != null) {
-            (data['progress'] as Map<String, dynamic>).forEach((key, value) {
-              progressMap[key] = QuestProgress.fromJson(value);
-            });
-          }
-
+        if (!saved.needsRefresh) {
           // Load daily counters
           _todayGamesPlayed = data['todayGamesPlayed'] ?? 0;
           _todayGamesWon = data['todayGamesWon'] ?? 0;
@@ -78,19 +98,41 @@ class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
           _todayWinsWithoutPowerUp = data['todayWinsWithoutPowerUp'] ?? 0;
           _todayTimedModeWins = data['todayTimedModeWins'] ?? 0;
 
-          state = DailyQuestsData(
-            date: savedDate,
-            quests: quests,
-            progress: progressMap,
-          );
+          state = saved;
           return;
         }
+
+        // A saved earlier day: its finished, untaken rewards still pay.
+        state = saved;
+        await _startNewDay();
+        return;
       }
 
       // Generate new quests for today
       _generateNewQuests();
     } catch (e) {
       _generateNewQuests();
+    }
+  }
+
+  /// Starts the new day's quests. A quest finished on the old day whose
+  /// reward was not taken pays now; before, the reward was lost at midnight.
+  /// The old quests are replaced and saved before paying, so a reward cannot
+  /// pay twice.
+  Future<void> _startNewDay() async {
+    final unclaimed = state.quests.where((quest) {
+      final progress = state.progress[quest.id];
+      return progress != null && progress.isCompleted && !progress.isRewardClaimed;
+    }).toList();
+    _generateNewQuests();
+    final pay = _payReward;
+    if (pay == null) return;
+    for (final quest in unclaimed) {
+      try {
+        await pay(quest);
+      } catch (_) {
+        // A failed payment must not stop the new day.
+      }
     }
   }
 
@@ -197,7 +239,8 @@ class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
     // New day: start fresh quests, then count this game toward them
     // (returning here dropped the first game played after midnight)
     if (state.needsRefresh) {
-      _generateNewQuests();
+      await _startNewDay();
+      if (!mounted) return const [];
     }
 
     // Update daily counters
@@ -293,7 +336,7 @@ class DailyQuestNotifier extends StateNotifier<DailyQuestsData> {
   /// Check if quests need refresh and refresh if needed
   void checkAndRefresh() {
     if (state.needsRefresh) {
-      _generateNewQuests();
+      unawaited(_startNewDay());
     }
   }
 

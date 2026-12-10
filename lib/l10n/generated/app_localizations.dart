@@ -2527,6 +2527,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'+{coins} jeton'**
   String achievementRewardCoins(int coins);
+
+  /// Home screen gift button, shown while today's daily reward can be claimed
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük ödül hazır'**
+  String get dailyRewardReady;
+
+  /// VoiceOver text of the badge on the Daily Quests button
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ödül hazır'**
+  String rewardsReady(int count);
+
+  /// Daily reward window, when a missed day was forgiven
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.'**
+  String get dailyRewardGraceUsed;
 }
 
 class _AppLocalizationsDelegate
