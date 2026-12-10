@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,7 +102,9 @@ void main() {
     WidgetTester tester, {
     required String onTurn,
     bool reduceMotion = false,
+    bool screenReader = false,
     Map<String, Object> prefs = const {},
+    List<Override> overrides = const [],
   }) async {
     // A large phone. The test font draws every glyph as a full square.
     tester.view.physicalSize = const Size(1290, 2796);
@@ -120,6 +123,7 @@ void main() {
       currentPlayerIdProvider.overrideWith((ref) => _me),
       audioServiceProvider.overrideWithValue(audio),
       hapticServiceProvider.overrideWithValue(haptics),
+      ...overrides,
     ]);
     addTearDown(container.dispose);
     container.read(settingsProvider);
@@ -137,7 +141,10 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: reduceMotion,
+            accessibleNavigation: screenReader,
+          ),
           child: child!,
         ),
         home: const OnlineGameScreen(gameId: 'g1'),
@@ -414,5 +421,59 @@ void main() {
     expect(card(tester, 3).isDisabled, isFalse);
     expect(find.text('Sıra sende'), findsOneWidget);
     await finish(tester);
+  });
+  testWidgets('VoiceOver hears the opponent\'s cards and how the pair ended', (tester) async {
+    final announced = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        final data = (message as Map)['data'] as Map?;
+        if (message['type'] == 'announce' && data != null) announced.add(data['message'] as String);
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, null));
+
+    await openScreen(tester, onTurn: _opponent, screenReader: true);
+    await opponentMoves(tester, 0, 1);
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(announced, containsAllInOrder(['Rakip açtı: 🐶', 'Rakip açtı: 🐱', 'Rakip eşleştiremedi']));
+    await finish(tester);
+  });
+
+  testWidgets('without a screen reader nothing is announced', (tester) async {
+    final announced = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        if ((message as Map)['type'] == 'announce') announced.add(message);
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, null));
+
+    await openScreen(tester, onTurn: _opponent);
+    await opponentMoves(tester, 0, 2);
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(announced, isEmpty);
+    await finish(tester);
+  });
+  testWidgets('a failed game stream says what to do, not the exception', (tester) async {
+    await openScreen(tester, onTurn: _me, overrides: [
+      onlineGameProvider.overrideWith((ref, id) => Stream.error(FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'unavailable',
+            message: 'The service is currently unavailable.',
+          ))),
+    ]);
+    await tester.pump();
+
+    expect(find.text('Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'), findsOneWidget);
+    expect(find.textContaining('cloud_firestore'), findsNothing);
+    expect(find.textContaining('unavailable'), findsNothing);
   });
 }

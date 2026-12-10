@@ -1308,4 +1308,57 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onlineYourTurnBanner => 'Sıra sende';
+
+  @override
+  String threeStarGoal(int moves) {
+    return '3 yıldız: en çok $moves hamle';
+  }
+
+  @override
+  String get dailyRewardReady => 'Günlük ödül hazır';
+
+  @override
+  String rewardsReady(int count) {
+    return '$count ödül hazır';
+  }
+
+  @override
+  String get dailyRewardGraceUsed =>
+      'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.';
+
+  @override
+  String get previewOverAnnouncement => 'Kartlar kapandı, oyun başladı';
+
+  @override
+  String opponentCardAnnouncement(String card) {
+    return 'Rakip açtı: $card';
+  }
+
+  @override
+  String get opponentPairFoundAnnouncement => 'Rakip eşleştirdi';
+
+  @override
+  String get opponentPairMissedAnnouncement => 'Rakip eşleştiremedi';
+
+  @override
+  String starsEarnedLabel(int count) {
+    return '3 yıldızdan $count';
+  }
+
+  @override
+  String walletButtonLabel(int coins, int gems) {
+    return '$coins altın, $gems elmas. Mağazayı açar';
+  }
+
+  @override
+  String powerUpConfirmStock(int count) {
+    return 'Elinde $count adet var, biri harcanır.';
+  }
+
+  @override
+  String get errorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get errorGeneric => 'Bir şeyler ters gitti. Biraz sonra tekrar dene.';
 }

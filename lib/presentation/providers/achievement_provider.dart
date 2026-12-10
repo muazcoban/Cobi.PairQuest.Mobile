@@ -182,6 +182,37 @@ class AchievementNotifier
     return newlyUnlocked;
   }
 
+  /// Pays the coin reward of every unlocked achievement that has not paid
+  /// yet, once each, and returns what each one paid. [pay] adds the coins
+  /// and returns how many. An achievement is marked paid before [pay] runs,
+  /// so a second call while coins are being added cannot pay it twice.
+  Future<Map<Achievement, int>> claimRewards(
+    Future<int> Function(Achievement achievement) pay,
+  ) async {
+    await _loaded;
+    if (!mounted) return {};
+
+    final unpaid = <Achievement>[];
+    final newState = Map<String, AchievementProgress>.from(state);
+    for (final entry in state.entries) {
+      if (!entry.value.isUnlocked || entry.value.rewardClaimed) continue;
+      final achievement = Achievements.getById(entry.key);
+      if (achievement == null) continue;
+      unpaid.add(achievement);
+      newState[entry.key] = entry.value.copyWith(rewardClaimed: true);
+    }
+    if (unpaid.isEmpty) return {};
+
+    state = newState;
+    await _saveProgress();
+
+    final paid = <Achievement, int>{};
+    for (final achievement in unpaid) {
+      paid[achievement] = await pay(achievement);
+    }
+    return paid;
+  }
+
   /// Reset all achievements
   Future<void> resetAchievements() async {
     state = {};

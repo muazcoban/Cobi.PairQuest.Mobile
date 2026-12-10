@@ -228,13 +228,12 @@ class MatchmakingRepository {
 
     // Pick a random theme
     final theme = CardShuffle.getRandomTheme();
-    final themeEmojis = CardShuffle.themeImages[theme] ?? CardShuffle.themeImages['animals']!;
 
-    // Generate card pairs with emojis (shuffled)
+    // Generate card pairs with emojis (shuffled); look-alike flags never
+    // share a board.
     final totalPairs = (rows * cols) ~/ 2;
     final random = Random();
-    final shuffledEmojis = List<String>.from(themeEmojis)..shuffle(random);
-    final selectedEmojis = shuffledEmojis.take(totalPairs).toList();
+    final selectedEmojis = CardShuffle.pickImages(theme, totalPairs, random: random);
 
     final cardPairIds = <String>[];
     for (int i = 0; i < totalPairs; i++) {
@@ -552,11 +551,9 @@ class MatchmakingRepository {
 
     // Pick a random theme
     final theme = CardShuffle.getRandomTheme();
-    final themeEmojis = CardShuffle.themeImages[theme] ?? CardShuffle.themeImages['animals']!;
 
     final random = Random();
-    final shuffledEmojis = List<String>.from(themeEmojis)..shuffle(random);
-    final selectedEmojis = shuffledEmojis.take(totalPairs).toList();
+    final selectedEmojis = CardShuffle.pickImages(theme, totalPairs, random: random);
 
     final cardPairIds = <String>[];
     for (int i = 0; i < totalPairs; i++) {

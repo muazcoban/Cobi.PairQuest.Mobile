@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../domain/entities/matchmaking.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/friends_provider.dart';
 import '../../providers/matchmaking_provider.dart';
@@ -96,7 +97,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
           : profileAsync.when(
               data: (profile) => _buildLobbyContent(l10n, profile),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _buildError(l10n, e.toString()),
+              error: (e, _) => _buildError(l10n, l10n.errorMessage(e)),
             ),
     );
 

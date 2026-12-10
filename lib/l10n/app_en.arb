@@ -439,5 +439,18 @@
   "tabletopExtraTurnLabel": "found a pair, plays again",
   "tabletopScoreLabel": "{name}: {score} points, {matches, plural, =1{1 pair} other{{matches} pairs}}",
   "tabletopTurnState": "playing now",
-  "onlineYourTurnBanner": "Your turn"
+  "onlineYourTurnBanner": "Your turn",
+  "threeStarGoal": "3 stars: {moves} moves or fewer",
+  "dailyRewardReady": "Daily reward ready",
+  "rewardsReady": "{count, plural, =1{1 reward ready} other{{count} rewards ready}}",
+  "dailyRewardGraceUsed": "You took a day off and your streak goes on. One day off a week does not break it.",
+  "previewOverAnnouncement": "Cards are face down, the game starts",
+  "opponentCardAnnouncement": "Opponent turned over {card}",
+  "opponentPairFoundAnnouncement": "Opponent found a pair",
+  "opponentPairMissedAnnouncement": "Opponent missed",
+  "starsEarnedLabel": "{count} of 3 stars",
+  "walletButtonLabel": "{coins} coins, {gems} gems. Opens the shop",
+  "powerUpConfirmStock": "{count, plural, =1{You have 1, and this uses it.} other{You have {count}, and this uses one.}}",
+  "errorNetwork": "Could not connect. Check your internet connection and try again.",
+  "errorGeneric": "Something went wrong. Please try again in a moment."
 }

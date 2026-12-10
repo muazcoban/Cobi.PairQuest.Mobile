@@ -1315,4 +1315,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineYourTurnBanner => 'Your turn';
+
+  @override
+  String threeStarGoal(int moves) {
+    return '3 stars: $moves moves or fewer';
+  }
+
+  @override
+  String get dailyRewardReady => 'Daily reward ready';
+
+  @override
+  String rewardsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rewards ready',
+      one: '1 reward ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyRewardGraceUsed =>
+      'You took a day off and your streak goes on. One day off a week does not break it.';
+
+  @override
+  String get previewOverAnnouncement => 'Cards are face down, the game starts';
+
+  @override
+  String opponentCardAnnouncement(String card) {
+    return 'Opponent turned over $card';
+  }
+
+  @override
+  String get opponentPairFoundAnnouncement => 'Opponent found a pair';
+
+  @override
+  String get opponentPairMissedAnnouncement => 'Opponent missed';
+
+  @override
+  String starsEarnedLabel(int count) {
+    return '$count of 3 stars';
+  }
+
+  @override
+  String walletButtonLabel(int coins, int gems) {
+    return '$coins coins, $gems gems. Opens the shop';
+  }
+
+  @override
+  String powerUpConfirmStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have $count, and this uses one.',
+      one: 'You have 1, and this uses it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorNetwork =>
+      'Could not connect. Check your internet connection and try again.';
+
+  @override
+  String get errorGeneric =>
+      'Something went wrong. Please try again in a moment.';
 }

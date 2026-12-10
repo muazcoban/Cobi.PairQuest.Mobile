@@ -228,6 +228,7 @@ class _LevelCard extends StatelessWidget {
                       Icons.lock,
                       size: 48,
                       color: Colors.grey[400],
+                      semanticLabel: AppLocalizations.of(context)!.locked,
                     ),
                   ),
                 ),
@@ -306,17 +307,21 @@ class _LevelCard extends StatelessWidget {
 
                     const SizedBox(height: 8),
 
-                    // Stars
-                    Row(
-                      children: List.generate(3, (index) {
-                        return Icon(
-                          index < stars ? Icons.star : Icons.star_border,
-                          color: index < stars
-                              ? AppColors.accent
-                              : Colors.grey[400],
-                          size: 20,
-                        );
-                      }),
+                    // Stars; VoiceOver reads them as "2 of 3 stars"
+                    Semantics(
+                      label: AppLocalizations.of(context)!.starsEarnedLabel(stars),
+                      excludeSemantics: true,
+                      child: Row(
+                        children: List.generate(3, (index) {
+                          return Icon(
+                            index < stars ? Icons.star : Icons.star_border,
+                            color: index < stars
+                                ? AppColors.accent
+                                : Colors.grey[400],
+                            size: 20,
+                          );
+                        }),
+                      ),
                     ),
 
                     // Best score

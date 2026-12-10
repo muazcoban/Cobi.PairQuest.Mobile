@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../data/repositories/moderation_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/error_l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/friends_provider.dart';
 import '../../providers/moderation_provider.dart';
@@ -443,8 +444,8 @@ class _UserSearchTile extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${l10n.errorOccurred}: $e'),
-            backgroundColor: Colors.red,
+            content: Text(l10n.errorMessage(e)),
+            backgroundColor: AppColors.errorStrong,
           ),
         );
       }

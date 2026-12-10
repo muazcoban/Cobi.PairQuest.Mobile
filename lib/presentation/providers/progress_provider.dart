@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/constants/game_config.dart';
 
 /// Progress data for a single level
 class LevelProgress {
@@ -88,6 +89,21 @@ class GameProgress {
 
   LevelProgress? getLevelProgress(int level) => levels[level];
 
+  /// The level Classic and Timed mode start from the home screen. Until the
+  /// last level is won it is the highest unlocked level. After that it is
+  /// the first level without three stars, so the button keeps giving a goal
+  /// instead of opening the 10x10 board every time; with every level at
+  /// three stars it stays on the last level.
+  int get nextGoalLevel {
+    const last = GameConfig.totalLevels;
+    final campaignDone = (levels[last]?.stars ?? 0) >= 1;
+    if (!campaignDone) return highestUnlockedLevel.clamp(1, last).toInt();
+    for (var level = 1; level <= last; level++) {
+      if ((levels[level]?.stars ?? 0) < 3) return level;
+    }
+    return last;
+  }
+
   bool isLevelUnlocked(int level) {
     if (level == 1) return true;
     // Up to the highest unlocked level everything is open. Before 2.3.0,
@@ -164,6 +180,10 @@ class ProgressNotifier extends StateNotifier<GameProgress> {
     await prefs.setString(_progressKey, jsonEncode(data));
   }
 
+  /// The most moves that still give three stars on a board of [pairs]
+  /// pairs: 1.4 moves per pair, rounded down. The game-over screen shows it.
+  static int threeStarMaxMoves(int pairs) => (pairs * 7) ~/ 5;
+
   /// Calculate stars based on score, moves, and perfect game status
   int calculateStars({
     required int level,
@@ -180,7 +200,8 @@ class ProgressNotifier extends StateNotifier<GameProgress> {
     final maxMoves = pairs * 3; // Maximum reasonable moves
     final moveEfficiency = (maxMoves - moves) / (maxMoves - minMoves);
 
-    if (moveEfficiency >= 0.8) return 3; // 80%+ efficiency = 3 stars
+    // 80%+ efficiency = 3 stars, the same line as threeStarMaxMoves.
+    if (moves <= threeStarMaxMoves(pairs)) return 3;
     if (moveEfficiency >= 0.5) return 2; // 50%+ efficiency = 2 stars
     return 1; // Completed = at least 1 star
   }

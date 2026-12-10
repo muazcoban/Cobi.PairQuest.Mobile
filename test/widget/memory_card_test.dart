@@ -109,4 +109,16 @@ void main() {
     final emoji = tester.widget<Text>(find.text('🐶'));
     expect(emoji.textScaler, TextScaler.noScaling);
   });
+  testWidgets('a matched card shows a check mark, not only its green colour', (tester) async {
+    await tester.pumpWidget(host(card.copyWith(state: CardState.matched)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('matched-mark')), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+  });
+
+  testWidgets('a face-up card that is not matched has no check mark', (tester) async {
+    await tester.pumpWidget(host(card.copyWith(state: CardState.revealed)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('matched-mark')), findsNothing);
+  });
 }

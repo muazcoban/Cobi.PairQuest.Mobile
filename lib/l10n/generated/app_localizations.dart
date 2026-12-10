@@ -2515,6 +2515,84 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sıra sende'**
   String get onlineYourTurnBanner;
+
+  /// Game complete dialog, shown while the level has fewer than three stars
+  ///
+  /// In tr, this message translates to:
+  /// **'3 yıldız: en çok {moves} hamle'**
+  String threeStarGoal(int moves);
+
+  /// Home screen gift button, shown while today's daily reward can be claimed
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük ödül hazır'**
+  String get dailyRewardReady;
+
+  /// VoiceOver text of the badge on the Daily Quests button
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ödül hazır'**
+  String rewardsReady(int count);
+
+  /// Daily reward window, when a missed day was forgiven
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir gün ara verdin, serin sürüyor. Haftada bir gün ara vermek seriyi bozmaz.'**
+  String get dailyRewardGraceUsed;
+
+  /// VoiceOver announcement when the preview ends
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartlar kapandı, oyun başladı'**
+  String get previewOverAnnouncement;
+
+  /// VoiceOver announcement in an online game when the opponent turns a card over
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip açtı: {card}'**
+  String opponentCardAnnouncement(String card);
+
+  /// VoiceOver announcement in an online game when the opponent's pair matches
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip eşleştirdi'**
+  String get opponentPairFoundAnnouncement;
+
+  /// VoiceOver announcement in an online game when the opponent's pair does not match
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip eşleştiremedi'**
+  String get opponentPairMissedAnnouncement;
+
+  /// VoiceOver label of the stars on a level card
+  ///
+  /// In tr, this message translates to:
+  /// **'3 yıldızdan {count}'**
+  String starsEarnedLabel(int count);
+
+  /// VoiceOver label of the wallet button on the home screen
+  ///
+  /// In tr, this message translates to:
+  /// **'{coins} altın, {gems} elmas. Mağazayı açar'**
+  String walletButtonLabel(int coins, int gems);
+
+  /// Power-up confirmation: how many the player has and that one is spent
+  ///
+  /// In tr, this message translates to:
+  /// **'Elinde {count} adet var, biri harcanır.'**
+  String powerUpConfirmStock(int count);
+
+  /// Shown instead of the exception text when the server could not be reached
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get errorNetwork;
+
+  /// Shown instead of the exception text for any other failure
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Biraz sonra tekrar dene.'**
+  String get errorGeneric;
 }
 
 class _AppLocalizationsDelegate

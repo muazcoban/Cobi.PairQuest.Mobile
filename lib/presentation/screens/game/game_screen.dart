@@ -8,7 +8,9 @@ import '../../../core/constants/game_config.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/review_prompt_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../domain/entities/achievement.dart';
 import '../../../domain/entities/card.dart';
+import '../../../domain/entities/currency.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/achievement_l10n.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -171,46 +173,69 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           timeSeconds: timeSpent,
         );
 
-    // Check achievements
-    final newAchievements = await ref.read(achievementProvider.notifier).checkAchievements();
-    if (newAchievements.isNotEmpty && mounted) {
-      // Show achievement unlocked notification (respects user settings)
-      final language = Localizations.localeOf(context).languageCode;
-      for (final achievement in newAchievements) {
-        final achievementTitle = AchievementTexts.title(achievement.id, language);
+    await _checkAchievements();
+  }
 
-        // Show in-app SnackBar (always shown when in app)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(achievement.icon, color: Colors.white),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.achievementUnlocked,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(achievementTitle),
-                    ],
-                  ),
+  /// Unlocks achievements the game earned, pays their coins and tells the
+  /// player. Also pays achievements unlocked earlier without a reward, such
+  /// as one a lost game earned before the app restarted.
+  Future<void> _checkAchievements() async {
+    final achievements = ref.read(achievementProvider.notifier);
+    final newAchievements = await achievements.checkAchievements();
+    final wallet = ref.read(walletProvider.notifier);
+    final rewards = await achievements.claimRewards(
+      (achievement) => wallet.awardAchievement(achievement.rarity.name),
+    );
+    if (!mounted) return;
+
+    final shown = <Achievement>{...newAchievements, ...rewards.keys};
+    if (shown.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context).languageCode;
+    for (final achievement in shown) {
+      final achievementTitle = AchievementTexts.title(achievement.id, language);
+      final coins = rewards[achievement] ?? 0;
+
+      // Show in-app SnackBar (always shown when in app)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(achievement.icon, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.achievementUnlocked,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(achievementTitle),
+                  ],
+                ),
+              ),
+              if (coins > 0) ...[
+                const SizedBox(width: 8),
+                Text(
+                  l10n.rewardCoins(coins),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
-            ),
-            backgroundColor: AppColors.accentStrong,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            duration: const Duration(seconds: 3),
+            ],
           ),
-        );
+          backgroundColor: AppColors.accentStrong,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
 
-        // Show local notification only if user has enabled achievement notifications
+      // Show local notification only if user has enabled achievement notifications
+      if (newAchievements.contains(achievement)) {
         ref.read(notificationSettingsProvider.notifier).showAchievementUnlocked(
           title: achievementTitle,
         );
@@ -243,6 +268,9 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           isTimedMode: game.mode == GameMode.timed,
         );
     _announceCompletedQuests(completedQuests);
+
+    // A loss also adds matches and play time, which can unlock achievements.
+    await _checkAchievements();
   }
 
   /// Tell the player about quests this game completed; the notification
@@ -350,8 +378,11 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                   const GameHeader(),
                 if (!isTabletop) _buildControls(game),
 
-                // Power-up bar (single player only)
-                if (!isMultiplayer && game?.state == GameState.inProgress)
+                // Power-up bar (single player only). It stays mounted while
+                // paused and draws nothing then: its confirmation and the
+                // rewarded ad pause the game and finish their work afterwards.
+                if (!isMultiplayer &&
+                    (game?.state == GameState.inProgress || game?.state == GameState.paused))
                   PowerUpBar(
                     isTimedMode: game?.mode == GameMode.timed,
                   ),
@@ -426,6 +457,23 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
   void _announceCardChanges(Game? previous, Game? next) {
     if (previous == null || next == null) return;
     if (!MediaQuery.accessibleNavigationOf(context)) return;
+
+    // The preview turns the cards over one by one; announcing each card
+    // read up to 100 pictures in a row. It is announced once at the start
+    // and once when the cards are face down again.
+    if (next.state == GameState.preview || previous.state == GameState.preview) {
+      final l10n = AppLocalizations.of(context)!;
+      String? message;
+      if (next.state == GameState.preview && previous.state != GameState.preview) {
+        message = l10n.memorize;
+      } else if (previous.state == GameState.preview && next.state == GameState.inProgress) {
+        message = l10n.previewOverAnnouncement;
+      }
+      if (message != null) {
+        SemanticsService.sendAnnouncement(View.of(context), message, Directionality.of(context));
+      }
+      return;
+    }
 
     final before = {for (final card in previous.cards) card.id: card.state};
     final revealed = next.cards
@@ -723,6 +771,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           isPerfectGame: game.isPerfectGame,
           hasNextLevel: game.level < GameConfig.totalLevels,
           coinsEarned: coinsToDouble,
+          threeStarMoves: ProgressNotifier.threeStarMaxMoves(game.gridSize.pairs),
           onWatchAdForDoubleCoins: coinsToDouble > 0 && ref.read(rewardedOfferProvider)
               ? () async {
                   final watched = await ads.showRewarded();
@@ -771,8 +820,13 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     final game = ref.read(gameProvider).currentGame;
     if (game == null) return;
 
-    // Partial completion coins: 5 coins per matched pair
-    final partialCoins = game.matches * 5;
+    // Partial completion coins, capped so that losing never beats winning.
+    final before = ref.read(progressProvider).getLevelProgress(game.level);
+    final partialCoins = CoinRewards.forTimedLoss(
+      level: game.level,
+      matches: game.matches,
+      wonBefore: (before?.timesCompleted ?? 0) > 0,
+    );
     final ads = ref.read(adServiceProvider);
     final gameNotifier = ref.read(gameProvider.notifier);
 

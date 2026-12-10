@@ -122,6 +122,28 @@ class CoinRewards {
     return coins < 1 ? 1 : coins;
   }
 
+  /// Coins per matched pair when a timed game runs out of time.
+  static const int timedLossPerPair = 5;
+
+  /// Coins for a timed game lost on [level] with [matches] pairs found.
+  /// It never pays more than half of the level's base win reward, and a
+  /// level that was already won pays [repeatShare] of that, like a win.
+  /// Before this cap, losing level 20 with 49 pairs paid 245 coins while
+  /// winning it paid 110, so losing on purpose was the better deal.
+  static int forTimedLoss({
+    required int level,
+    required int matches,
+    required bool wonBefore,
+  }) {
+    if (matches <= 0) return 0;
+    final cap = (gameWinBase + level * gameWinPerLevel) ~/ 2;
+    final raw = matches * timedLossPerPair;
+    final coins = raw < cap ? raw : cap;
+    if (!wonBefore) return coins;
+    final repeat = (coins * repeatShare).round();
+    return repeat < 1 ? 1 : repeat;
+  }
+
   /// Calculate game win coins based on level
   static int calculateGameWinCoins(int level, int stars, bool isPerfect) {
     int coins = gameWinBase + (level * gameWinPerLevel);

@@ -27,6 +27,9 @@ class MatchmakingSearchStatus {
   final String? queueId;
   final String? gameId;
   final String? errorMessage;
+  /// The failure itself, so the screen can tell a lost connection from the
+  /// rest; errorMessage is its text for the log.
+  final Object? error;
   final int searchTimeSeconds;
   final int ratingRadius;
 
@@ -35,6 +38,7 @@ class MatchmakingSearchStatus {
     this.queueId,
     this.gameId,
     this.errorMessage,
+    this.error,
     this.searchTimeSeconds = 0,
     this.ratingRadius = 100,
   });
@@ -44,6 +48,7 @@ class MatchmakingSearchStatus {
     String? queueId,
     String? gameId,
     String? errorMessage,
+    Object? error,
     int? searchTimeSeconds,
     int? ratingRadius,
   }) {
@@ -52,6 +57,7 @@ class MatchmakingSearchStatus {
       queueId: queueId ?? this.queueId,
       gameId: gameId ?? this.gameId,
       errorMessage: errorMessage ?? this.errorMessage,
+      error: error ?? this.error,
       searchTimeSeconds: searchTimeSeconds ?? this.searchTimeSeconds,
       ratingRadius: ratingRadius ?? this.ratingRadius,
     );
@@ -159,6 +165,7 @@ class MatchmakingNotifier extends StateNotifier<MatchmakingSearchStatus> {
       state = MatchmakingSearchStatus(
         state: MatchmakingUIState.error,
         errorMessage: e.toString(),
+        error: e,
       );
     }
   }

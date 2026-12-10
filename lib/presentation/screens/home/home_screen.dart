@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/game_config.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/services/age_signals_service.dart';
@@ -12,6 +11,7 @@ import '../../providers/ads_provider.dart';
 import '../../providers/age_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../onboarding/age_screen.dart';
+import '../../providers/daily_quest_provider.dart';
 import '../../providers/daily_reward_provider.dart';
 import '../../providers/game_provider.dart';
 import '../../providers/leaderboard_provider.dart';
@@ -143,6 +143,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final settings = ref.watch(settingsProvider);
     final musicEnabled = settings.musicEnabled;
     final onlineAllowed = ref.watch(onlineAllowedProvider);
+    // Rewards waiting on the home screen: today's daily reward (its window
+    // opens only at launch) and finished quests not yet taken.
+    final dailyRewardReady = ref.watch(dailyRewardProvider).canClaimToday &&
+        ref.read(dailyRewardProvider.notifier).isLoaded;
+    final questRewardsReady = ref.watch(dailyQuestProvider).claimableCount;
 
     // White status bar icons on the teal gradient
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -176,6 +181,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (dailyRewardReady)
+                            IconButton(
+                              tooltip: l10n.dailyRewardReady,
+                              onPressed: () => showDialog(
+                                context: context,
+                                builder: (context) => const DailyRewardDialog(),
+                              ),
+                              icon: const _Badge(
+                                child: Icon(
+                                  Icons.card_giftcard_rounded,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                              ),
+                            ),
                       // Music toggle; VoiceOver reads the on/off state too
                       Semantics(
                         toggled: musicEnabled,
@@ -192,6 +215,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             size: 28,
                           ),
                         ),
+                      ),
+                        ],
                       ),
                     ],
                   ),
@@ -331,6 +356,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             _QuickAccessButton(
                               icon: Icons.today_rounded,
                               label: l10n.dailyQuests,
+                              badgeCount: questRewardsReady,
+                              badgeLabel: l10n.rewardsReady(questRewardsReady),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) =>
@@ -365,15 +392,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Classic and Timed mode continue from the highest unlocked level, so a
-  /// new player starts on the 2x2 tutorial level instead of 4x4.
+  /// new player starts on the 2x2 tutorial level instead of 4x4. After the
+  /// last level they open the first level without three stars.
   Future<void> _startGame(BuildContext context, GameMode mode) async {
     await ref.read(progressProvider.notifier).ready;
     if (!context.mounted) return;
-    final level = ref
-        .read(progressProvider)
-        .highestUnlockedLevel
-        .clamp(1, GameConfig.totalLevels)
-        .toInt();
+    final level = ref.read(progressProvider).nextGoalLevel;
 
     ref.read(gameProvider.notifier).startGame(level: level, mode: mode);
 
@@ -393,15 +417,28 @@ class _QuickAccessButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  /// Rewards waiting behind this button; 0 shows no badge.
+  final int badgeCount;
+
+  /// What VoiceOver adds to the label while the badge shows.
+  final String? badgeLabel;
+
   const _QuickAccessButton({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.badgeCount = 0,
+    this.badgeLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final semanticsLabel = badgeCount > 0 && badgeLabel != null ? '$label, $badgeLabel' : label;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Column(
         children: [
@@ -412,7 +449,9 @@ class _QuickAccessButton extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: Colors.white, size: 26),
+            child: badgeCount > 0
+                ? _Badge(count: badgeCount, child: Icon(icon, color: Colors.white, size: 26))
+                : Icon(icon, color: Colors.white, size: 26),
           ),
           const SizedBox(height: 6),
           Text(
@@ -427,6 +466,53 @@ class _QuickAccessButton extends StatelessWidget {
           ),
         ],
       ),
+      ),
+    );
+  }
+}
+
+/// A small marker on an icon for a reward that waits: a number when
+/// [count] is given, a dot otherwise. It is drawn white with a dark edge so
+/// it does not rely on colour alone on the teal background.
+class _Badge extends StatelessWidget {
+  final Widget child;
+  final int? count;
+
+  const _Badge({required this.child, this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = count == null ? null : (count! > 9 ? '9+' : '$count');
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          top: -6,
+          right: -8,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+            padding: EdgeInsets.symmetric(horizontal: text == null ? 0 : 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.primaryDark, width: 1.5),
+            ),
+            alignment: Alignment.center,
+            child: text == null
+                ? null
+                : Text(
+                    text,
+                    style: const TextStyle(
+                      color: AppColors.primaryDark,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      height: 1.1,
+                    ),
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -507,7 +593,13 @@ class _WalletButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletProvider);
 
-    return GestureDetector(
+    // VoiceOver read only the two numbers; it now says what they are and
+    // that the button opens the shop.
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!.walletButtonLabel(wallet.coins, wallet.gems),
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -535,6 +627,7 @@ class _WalletButton extends ConsumerWidget {
             _PoppingAmount(text: wallet.gems.toString()),
           ],
         ),
+      ),
       ),
     );
   }
