@@ -86,6 +86,10 @@ class _FakeAds implements AdService {
   Future<void> showPrivacyOptions() async {}
 }
 
+/// The mid-game hint ad offer exists only on iOS; flutter_test runs as
+/// Android by default.
+final _hintAdPlatform = TargetPlatformVariant.only(TargetPlatform.iOS);
+
 void main() {
   late ProviderContainer container;
   late _FakeAds ads;
@@ -152,7 +156,7 @@ void main() {
     expect(container.read(powerUpInventoryProvider).has(PowerUpType.hint), isFalse);
 
     container.read(gameProvider.notifier).endGame();
-  });
+  }, variant: _hintAdPlatform);
 
   testWidgets('the hint ad offer waits until an ad is loaded', (tester) async {
     await openGame(tester, mode: 'classic', ready: false);
@@ -163,7 +167,7 @@ void main() {
     expect(find.byTooltip('Free hint for watching an ad'), findsOneWidget);
 
     container.read(gameProvider.notifier).endGame();
-  });
+  }, variant: _hintAdPlatform);
 
   testWidgets('a loaded ad that fails to play leaves the game running and says so', (tester) async {
     // Loaded but not shown, e.g. the ad expired.
@@ -179,7 +183,7 @@ void main() {
 
     container.read(gameProvider.notifier).endGame();
     await tester.pump(const Duration(seconds: 5)); // let the snackbar timer finish
-  });
+  }, variant: _hintAdPlatform);
 
   testWidgets('time up: a watched ad continues the game with 30 seconds, once', (tester) async {
     await openGame(tester, mode: 'timed');
@@ -230,22 +234,24 @@ void main() {
     container.read(gameProvider.notifier).endGame();
   });
 
-  // Google Play Families: ads that interrupt game play must be closable after
-  // five seconds for children; AdMob does not promise that for rewarded ads.
-  testWidgets('a child on Android gets no mid-game hint ad offer', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    await openGame(
-      tester,
-      mode: 'classic',
-      signal: const StoreAgeSignal(ageLower: 9, ageUpper: 12),
-    );
+  // Google Play Families: version code 10 was rejected for an ad offer that
+  // looks like the game, and ads that interrupt game play must be closable
+  // after five seconds, which AdMob does not promise for rewarded ads.
+  for (final (label, signal) in [
+    ('a child', const StoreAgeSignal(ageLower: 9, ageUpper: 12)),
+    ('an adult', const StoreAgeSignal(ageLower: 18)),
+  ]) {
+    testWidgets('$label on Android gets no mid-game hint ad offer', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await openGame(tester, mode: 'classic', signal: signal);
 
-    expect(find.byTooltip('Free hint for watching an ad'), findsNothing);
+      expect(find.byTooltip('Free hint for watching an ad'), findsNothing);
 
-    container.read(gameProvider.notifier).endGame();
-    debugDefaultTargetPlatformOverride = null;
-  });
+      container.read(gameProvider.notifier).endGame();
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 
   testWidgets('a child on iOS still gets the hint ad offer', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;

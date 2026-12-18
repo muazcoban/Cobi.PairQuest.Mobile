@@ -64,6 +64,14 @@ final effectiveAgeGroupProvider = Provider<AgeGroup?>((ref) {
   return AgeGate.combine(stored: ref.watch(ageGroupProvider), store: store);
 });
 
+/// Whether the one-time age screen still has to show: the player has not
+/// answered it. The store's signal does not count here. Google Play's
+/// Families policy asks for a neutral age screen, and Play rejected
+/// version code 10, where an adult store signal skipped it.
+final ageScreenNeededProvider = Provider<bool>(
+  (ref) => ref.watch(ageGroupProvider) == null,
+);
+
 /// True when account and online features are open: 13 or older.
 final onlineAllowedProvider = Provider<bool>(
   (ref) => ref.watch(effectiveAgeGroupProvider) == AgeGroup.teenOrAdult,
