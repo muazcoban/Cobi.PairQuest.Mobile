@@ -64,28 +64,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     leaderboardNotifier.syncPending();
   }
 
-  /// The one-time age screen comes first, then the daily reward.
+  /// The one-time age screen comes first, then the store's age signal, then
+  /// the daily reward.
   Future<void> _startupFlow() async {
     final ageNotifier = ref.read(ageGroupProvider.notifier);
     await ageNotifier.ready;
+    if (!mounted) return;
+
+    // Every player answers the app's own neutral age screen once, before
+    // any store prompt or ad (Google Play Families policy, neutral age
+    // screen). The store's signal does not stand in for it: Play rejected
+    // version code 10, where an adult signal skipped the screen.
+    final firstLaunch = ref.read(ageScreenNeededProvider);
+    if (firstLaunch) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => const AgeScreen()),
+      );
+      if (!mounted) return;
+    }
 
     // The app store's age range, where it shares one (Texas and other US
-    // states with app store laws). It only makes the group stricter, and it
-    // replaces the age screen while the player has not answered it. Read on
-    // every start and kept in memory only.
+    // states with app store laws). It only makes the group stricter. Read
+    // on every start and kept in memory only.
     final signal = await ref.read(ageSignalsSourceProvider).check();
     if (!mounted) return;
     ref.read(storeAgeSignalProvider.notifier).state = signal;
     if (signal != null && signal.adultNotificationRequired && signal.isAdult) {
       await _acknowledgeAdsUpdate();
-      if (!mounted) return;
-    }
-
-    final firstLaunch = ref.read(effectiveAgeGroupProvider) == null;
-    if (firstLaunch) {
-      await Navigator.of(context).push(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => const AgeScreen()),
-      );
       if (!mounted) return;
     }
     // A child on a device that was already signed in: online features

@@ -15,10 +15,19 @@ void main() {
     return c;
   }
 
-  test('a store range replaces a missing answer, so no age screen is needed', () async {
+  test('a store range sets the group, but the age screen still shows', () async {
     final c = await container(signal: const StoreAgeSignal(ageLower: 18));
     expect(c.read(effectiveAgeGroupProvider), AgeGroup.teenOrAdult);
     expect(c.read(onlineAllowedProvider), isTrue);
+    // Google Play Families: every player answers the neutral age screen;
+    // an adult store signal skipping it got version code 10 rejected.
+    expect(c.read(ageScreenNeededProvider), isTrue);
+  });
+
+  test('the age screen shows once: not after an answer', () async {
+    expect((await container()).read(ageScreenNeededProvider), isTrue);
+    expect((await container(answer: 'child')).read(ageScreenNeededProvider), isFalse);
+    expect((await container(answer: 'teenOrAdult')).read(ageScreenNeededProvider), isFalse);
   });
 
   test('a store range under 13 turns an adult answer into child mode', () async {
