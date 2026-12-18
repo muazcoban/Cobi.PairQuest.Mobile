@@ -189,6 +189,35 @@ the search words. Android shows only Google sign-in, so the description says "Go
 **Full description** [4000]: the App Store description above, with the last line changed to
 "Online play needs a sign-in with Google." / "Online oyun için Google ile giriş gerekir."
 
+**Release notes, 2.4.3 (version code 12)** [500]: the first production release on Play.
+Google rejected version code 10 (2.4.1) on 16 December 2026 under the Families policy, and
+2.4.2 went only to closed testing, so these notes cover 2.4.2 and 2.4.3. The Families fixes
+(the age screen always comes first, no mid-game ad offer on Android) are not listed.
+
+en-US (471):
+
+```text
+Two-player games now feel like a real duel.
+• Face to face: put the phone on the table; open cards turn toward the player on turn
+• Online: cards flip, the opponent's cards open one by one, and a sound and vibration tell you it's your turn
+• Smoother card flips; pick a style in Settings > Card animation
+• The shop asks before you buy; undo a purchase within seconds
+• Coin rewards rebalanced; achievements earned before rewards now pay once
+• Easier birth year question
+```
+
+tr-TR (470):
+
+```text
+İki kişilik oyunlar artık gerçek bir düello gibi.
+• Karşılıklı mod: telefonu masaya koyun, açık kartlar sırası gelen oyuncuya döner
+• Online: kartlar dönüyor, rakibin kartları tek tek açılıyor, sıranı ses ve titreşim haber veriyor
+• Kartlar daha yumuşak dönüyor; Ayarlar > Kart animasyonu'ndan seçebilirsin
+• Mağaza satın almadan önce soruyor; yanlış alımı geri alabilirsin
+• Jeton ödülleri dengelendi; eski başarımlar ödülünü bir kez öder
+• Daha kolay doğum yılı seçimi
+```
+
 ---
 
 ## Screenshots
