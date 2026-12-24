@@ -189,10 +189,12 @@ the search words. Android shows only Google sign-in, so the description says "Go
 **Full description** [4000]: the App Store description above, with the last line changed to
 "Online play needs a sign-in with Google." / "Online oyun için Google ile giriş gerekir."
 
-**Release notes, 2.4.3 (version code 12)** [500]: the first production release on Play.
-Google rejected version code 10 (2.4.1) on 16 December 2026 under the Families policy, and
-2.4.2 went only to closed testing, so these notes cover 2.4.2 and 2.4.3. The Families fixes
-(the age screen always comes first, no mid-game ad offer on Android) are not listed.
+**Release notes, 2.4.4 (version code 13)** [500]: the first production release on Play.
+Google rejected version code 10 (2.4.1) on 16 December 2026 and version code 12 (2.4.3) on
+24 December 2026 under the Families policy, and 2.4.2 went only to closed testing, so these
+notes cover 2.4.2 to 2.4.4; they are the notes entered for version code 12. The Families fixes
+(the age screen always comes first and is asked once per install on Android, no mid-game ad
+offer on Android) are not listed.
 
 en-US (471):
 
