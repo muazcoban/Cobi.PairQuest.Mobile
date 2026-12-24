@@ -1,17 +1,27 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/services/age_answer_store.dart';
 import '../../core/services/age_gate.dart';
 import '../../core/services/age_signals_service.dart';
 
-/// The player's answer on the one-time age screen; null until answered.
-/// This is the only age data the app stores, and only as a group.
+/// The player's answer on the age screen; null until this install has an
+/// answer. This is the only age data the app stores, and only as a group.
+///
+/// [earlier] is where an older version of the app may have left an answer.
+/// That answer does not skip the age screen, but a child stays a child: an
+/// earlier "child" wins over a new answer.
 class AgeGroupNotifier extends StateNotifier<AgeGroup?> {
-  AgeGroupNotifier() : super(null) {
+  AgeGroupNotifier({required AgeAnswerStore current, AgeAnswerStore? earlier})
+      : _current = current,
+        _earlier = earlier,
+        super(null) {
     _ready = _load();
   }
 
-  static const _key = 'age_group';
+  final AgeAnswerStore _current;
+  final AgeAnswerStore? _earlier;
+  AgeGroup? _earlierAnswer;
 
   late final Future<void> _ready;
 
@@ -19,25 +29,37 @@ class AgeGroupNotifier extends StateNotifier<AgeGroup?> {
   Future<void> get ready => _ready;
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getString(_key);
-    final group = AgeGroup.values.where((g) => g.name == stored).firstOrNull;
-    if (mounted && group != null) state = group;
+    _earlierAnswer = await _earlier?.read();
+    final answer = await _current.read();
+    if (mounted && answer != null) state = _withEarlier(answer);
   }
 
-  /// Stores the answer. It is asked once: there is no way to change it in
-  /// the app, so a child cannot go back and pick another year.
+  AgeGroup _withEarlier(AgeGroup answer) => _earlierAnswer == AgeGroup.child ? AgeGroup.child : answer;
+
+  /// Stores the answer. It is asked once per install: there is no way to
+  /// change it in the app, so a child cannot go back and pick another year.
   Future<void> answer(AgeGroup group) async {
     await _ready;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, group.name);
-    if (mounted) state = group;
+    await _current.write(group);
+    if (mounted) state = _withEarlier(group);
   }
 }
 
-final ageGroupProvider = StateNotifierProvider<AgeGroupNotifier, AgeGroup?>(
-  (ref) => AgeGroupNotifier(),
-);
+/// Where this install keeps the age answer, and where older versions kept
+/// it. Android asks once per install: Google Play rejected version code 12
+/// for a missing age screen, and the likely cause was Auto Backup restoring
+/// an earlier answer on the reviewer's device. Tests override it.
+final ageAnswerStoresProvider = Provider<({AgeAnswerStore current, AgeAnswerStore? earlier})>((ref) {
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return (current: const NoBackupAgeAnswerStore(), earlier: const PrefsAgeAnswerStore());
+  }
+  return (current: const PrefsAgeAnswerStore(), earlier: null);
+});
+
+final ageGroupProvider = StateNotifierProvider<AgeGroupNotifier, AgeGroup?>((ref) {
+  final stores = ref.watch(ageAnswerStoresProvider);
+  return AgeGroupNotifier(current: stores.current, earlier: stores.earlier);
+});
 
 /// The app store's age signal for this session (Google Play Age Signals),
 /// read at start. Kept in memory only: Texas SB 2420 and Google Play allow
@@ -64,8 +86,8 @@ final effectiveAgeGroupProvider = Provider<AgeGroup?>((ref) {
   return AgeGate.combine(stored: ref.watch(ageGroupProvider), store: store);
 });
 
-/// Whether the one-time age screen still has to show: the player has not
-/// answered it. The store's signal does not count here. Google Play's
+/// Whether the age screen still has to show: this install has no answer.
+/// The store's signal does not count here. Google Play's
 /// Families policy asks for a neutral age screen, and Play rejected
 /// version code 10, where an adult store signal skipped it.
 final ageScreenNeededProvider = Provider<bool>(

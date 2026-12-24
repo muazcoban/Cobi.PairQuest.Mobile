@@ -7,6 +7,8 @@ import com.google.android.play.agesignals.AgeSignalsRequest
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.IOException
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -19,6 +21,29 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "memoko/install_age")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> fileResult(result) { ageAnswerFile().takeIf { it.exists() }?.readText() }
+                    "write" -> fileResult(result) { ageAnswerFile().writeText(call.arguments as String) }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /**
+     * The age screen's answer (only the group name). The no-backup folder is
+     * never copied by Auto Backup, so each install asks once; Google Play's
+     * Families review expects a reinstalled app to show its age screen.
+     */
+    private fun ageAnswerFile() = File(noBackupFilesDir, "age_group")
+
+    private fun fileResult(result: MethodChannel.Result, action: () -> Any?) {
+        try {
+            result.success(action().takeUnless { it is Unit })
+        } catch (error: IOException) {
+            result.error("io", error.message, null)
+        }
     }
 
     /**
