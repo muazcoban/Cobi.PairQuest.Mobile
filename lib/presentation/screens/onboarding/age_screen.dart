@@ -7,7 +7,8 @@ import '../../../core/services/age_gate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../providers/age_provider.dart';
 
-/// One-time neutral age screen, shown before the home screen is used.
+/// Neutral age screen, shown before the home screen is used: once per
+/// install on Android, once per device elsewhere (see ageAnswerStoresProvider).
 ///
 /// Neutral in the FTC sense: it asks for the birth year without hinting at
 /// which years unlock what, preselects neither a decade nor a year, and

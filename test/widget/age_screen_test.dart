@@ -8,9 +8,19 @@ import 'package:pair_quest/presentation/providers/age_provider.dart';
 import 'package:pair_quest/presentation/screens/onboarding/age_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/memory_age_answer_store.dart';
+
 void main() {
   final now = DateTime(2026, 11, 15);
   late ProviderContainer container;
+  late MemoryAgeAnswerStore store;
+
+  ProviderContainer newContainer([AgeGroup? stored]) {
+    store = MemoryAgeAnswerStore(stored);
+    return ProviderContainer(overrides: [
+      ageAnswerStoresProvider.overrideWithValue((current: store, earlier: null)),
+    ]);
+  }
 
   Future<void> openAgeScreen(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1179, 2556);
@@ -18,7 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    container = ProviderContainer();
+    container = newContainer();
     addTearDown(container.dispose);
 
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -83,8 +93,8 @@ void main() {
     expect(find.byType(AgeScreen), findsNothing);
     expect(container.read(ageGroupProvider), AgeGroup.child);
     expect(container.read(onlineAllowedProvider), isFalse);
+    expect(store.value, AgeGroup.child, reason: 'only the group is stored');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('age_group'), 'child', reason: 'only the group is stored');
     expect(prefs.getKeys().any((k) => prefs.get(k).toString().contains('2017')), isFalse);
   });
 
@@ -100,8 +110,7 @@ void main() {
   });
 
   testWidgets('the answer survives a restart and is not asked again', (tester) async {
-    SharedPreferences.setMockInitialValues({'age_group': 'child'});
-    final restarted = ProviderContainer();
+    final restarted = newContainer(AgeGroup.child);
     addTearDown(restarted.dispose);
 
     await restarted.read(ageGroupProvider.notifier).ready;
